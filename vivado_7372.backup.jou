@@ -1,0 +1,81 @@
+#-----------------------------------------------------------
+# Vivado v2022.2 (64-bit)
+# SW Build 3671981 on Fri Oct 14 05:00:03 MDT 2022
+# IP Build 3669848 on Fri Oct 14 08:30:02 MDT 2022
+# Start of session at: Mon Dec 28 07:59:47 2026
+# Process ID: 7372
+# Current directory: C:/SOURCE/I2C_Master_Scanner_LCD
+# Command line: vivado.exe -gui_launcher_event rodinguilauncherevent1040 C:\SOURCE\I2C_Master_Scanner_LCD\I2C_Master_Scanner_LCD.xpr
+# Log file: C:/SOURCE/I2C_Master_Scanner_LCD/vivado.log
+# Journal file: C:/SOURCE/I2C_Master_Scanner_LCD\vivado.jou
+# Running On: LAPTOP-DSFA99OT, OS: Windows, CPU Frequency: 2995 MHz, CPU Physical cores: 16, Host memory: 33752 MB
+#-----------------------------------------------------------
+start_gui
+open_project C:/SOURCE/I2C_Master_Scanner_LCD/I2C_Master_Scanner_LCD.xpr
+update_compile_order -fileset sources_1
+reset_run synth_1
+launch_runs synth_1 -jobs 11
+wait_on_run synth_1
+launch_runs impl_1 -jobs 11
+wait_on_run impl_1
+launch_runs impl_1 -to_step write_bitstream -jobs 11
+wait_on_run impl_1
+reset_run synth_1
+launch_runs synth_1 -jobs 11
+wait_on_run synth_1
+open_run synth_1 -name synth_1
+set_property package_pin "" [get_ports [list  CLK100MHZ]]
+place_ports CLK100MHZ N5
+place_ports CLK100MHZ E3
+place_ports reset_btn D9
+set_property IOSTANDARD LVCMOS33 [get_ports [list CLK100MHZ]]
+set_property IOSTANDARD LVCMOS33 [get_ports [list i2c_scl]]
+set_property IOSTANDARD LVCMOS33 [get_ports [list i2c_sda]]
+set_property IOSTANDARD LVCMOS25 [get_ports [list reset_btn]]
+set_property IOSTANDARD LVCMOS33 [get_ports [list reset_btn]]
+set_property package_pin "" [get_ports [list  i2c_scl]]
+place_ports i2c_scl G13
+place_ports i2c_sda B11
+set_property IOSTANDARD LVCMOS33 [get_ports [list {led[3]} {led[2]} {led[1]} {led[0]}]]
+place_ports {led[3]} H5
+place_ports {led[2]} J5
+place_ports {led[1]} T9
+place_ports {led[0]} T10
+set_property target_constrs_file C:/SOURCE/I2C_Master_Scanner_LCD/I2C_Master_Scanner_LCD.srcs/constrs_1/new/i2c.xdc [current_fileset -constrset]
+save_constraints -force
+launch_runs impl_1 -to_step write_bitstream -jobs 11
+wait_on_run impl_1
+open_hw_manager
+connect_hw_server -allow_non_jtag
+open_hw_target
+current_hw_device [get_hw_devices xc7a35t_0]
+refresh_hw_device -update_hw_probes false [lindex [get_hw_devices xc7a35t_0] 0]
+set_property PROBES.FILE {} [get_hw_devices xc7a35t_0]
+set_property FULL_PROBES.FILE {} [get_hw_devices xc7a35t_0]
+set_property PROGRAM.FILE {C:/SOURCE/I2C_Master_Scanner/I2C_Master_Scanner.runs/impl_1/design_1_wrapper.bit} [get_hw_devices xc7a35t_0]
+program_hw_devices [get_hw_devices xc7a35t_0]
+refresh_hw_device [lindex [get_hw_devices xc7a35t_0] 0]
+close_hw_manager
+reset_run synth_1
+launch_runs synth_1 -jobs 11
+wait_on_run synth_1
+launch_runs impl_1 -jobs 11
+wait_on_run impl_1
+launch_runs impl_1 -to_step write_bitstream -jobs 11
+wait_on_run impl_1
+open_hw_manager
+connect_hw_server -allow_non_jtag
+open_hw_target
+set_property PROGRAM.FILE {C:\SOURCE\I2C_Master_Scanner\I2C_Master_Scanner.runs\impl_1\design_1_wrapper.bit} [get_hw_devices xc7a35t_0]
+current_hw_device [get_hw_devices xc7a35t_0]
+refresh_hw_device -update_hw_probes false [lindex [get_hw_devices xc7a35t_0] 0]
+set_property PROBES.FILE {} [get_hw_devices xc7a35t_0]
+set_property FULL_PROBES.FILE {} [get_hw_devices xc7a35t_0]
+set_property PROGRAM.FILE {C:/SOURCE/I2C_Master_Scanner/I2C_Master_Scanner.runs/impl_1/design_1_wrapper.bit} [get_hw_devices xc7a35t_0]
+program_hw_devices [get_hw_devices xc7a35t_0]
+refresh_hw_device [lindex [get_hw_devices xc7a35t_0] 0]
+set_property PROBES.FILE {} [get_hw_devices xc7a35t_0]
+set_property FULL_PROBES.FILE {} [get_hw_devices xc7a35t_0]
+set_property PROGRAM.FILE {C:/SOURCE/I2C_Master_Scanner/I2C_Master_Scanner.runs/impl_1/design_1_wrapper.bit} [get_hw_devices xc7a35t_0]
+program_hw_devices [get_hw_devices xc7a35t_0]
+refresh_hw_device [lindex [get_hw_devices xc7a35t_0] 0]

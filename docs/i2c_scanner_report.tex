@@ -1,0 +1,1290 @@
+% !TEX program = xelatex
+% Biên dịch: xelatex --disable-installer i2c_scanner_report.tex (chạy 2 lần)
+
+\documentclass[12pt,a4paper]{report}
+
+% ============================================================
+% GÓI CẤU HÌNH (100% TƯƠNG THÍCH MIKTEX CÀI SẴN)
+% ============================================================
+\usepackage{fontspec}
+\setmainfont{Times New Roman}
+\setsansfont{Times New Roman}
+\setmonofont{Courier New}[Scale=0.86]
+
+\usepackage[
+  a4paper,
+  top=2.15cm,
+  bottom=2.05cm,
+  left=2.35cm,
+  right=2.15cm,
+  headheight=27pt,
+  headsep=12pt,
+  footskip=22pt
+]{geometry}
+
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{graphicx}
+\usepackage{array,booktabs,longtable,tabularx}
+\usepackage{xcolor}
+\usepackage{setspace}
+\usepackage{indentfirst}
+\usepackage{enumitem}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage{listings}
+\usepackage{tikz}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usetikzlibrary{
+  shapes.geometric,
+  shapes.misc,
+  arrows.meta,
+  positioning,
+  calc
+}
+\usepackage[hidelinks,unicode]{hyperref}
+
+% ============================================================
+% THÔNG TIN ĐỀ TÀI & SINH VIÊN (CHỈNH SỬA TẠI ĐÂY NẾU CẦN)
+% ============================================================
+\newcommand{\TenTruong}{HỌC VIỆN KỸ THUẬT MẬT MÃ}
+\newcommand{\TenKhoa}{KHOA ĐIỆN TỬ - VI MẠCH}
+\newcommand{\TenHocPhan}{THỰC TẬP CƠ SỞ 2}
+\newcommand{\TenHocPhanThuong}{Thực tập cơ sở 2}
+\newcommand{\TenDeTaiNgan}{Thiết kế hệ thống I2C Master quét bus trên FPGA}
+\newcommand{\TenDeTaiDayDu}{THIẾT KẾ VÀ KIỂM CHỨNG HỆ THỐNG\\ I2C MASTER QUÉT BUS\\ (SCAN ĐỊA CHỈ THIẾT BỊ) TRÊN FPGA}
+\newcommand{\GiangVien}{..........................................}
+\newcommand{\SinhVien}{Nguyễn Quang Huy}
+\newcommand{\MSSV}{DT070222}
+\newcommand{\NamBaoCao}{2026}
+
+% ============================================================
+% GIÃN DÒNG, THỤT ĐẦU DÒNG & DANH SÁCH
+% ============================================================
+\linespread{1.20}
+\setlength{\parindent}{0.8cm}
+\setlength{\parskip}{2.5pt}
+\emergencystretch=2em
+\setlist[itemize]{topsep=2pt,itemsep=1.5pt,parsep=0pt,leftmargin=1.0cm}
+\setlist[enumerate]{topsep=2pt,itemsep=1.5pt,parsep=0pt,leftmargin=1.0cm}
+
+% ============================================================
+% HEADER & FOOTER (THEO FORM BÁO CÁO MẪU)
+% ============================================================
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\fontsize{10}{12}\selectfont \TenDeTaiNgan}
+\fancyhead[R]{\fontsize{10}{12}\selectfont Học viện Kỹ Thuật Mật mã\\ \TenHocPhanThuong}
+\fancyfoot[L]{\fontsize{10}{12}\selectfont \LaTeX\ by \SinhVien}
+\fancyfoot[R]{\fontsize{10}{12}\selectfont Trang \thepage}
+\renewcommand{\headrulewidth}{0.5pt}
+\renewcommand{\footrulewidth}{0.5pt}
+
+\fancypagestyle{plain}{%
+  \fancyhf{}%
+  \fancyhead[L]{\fontsize{10}{12}\selectfont \TenDeTaiNgan}%
+  \fancyhead[R]{\fontsize{10}{12}\selectfont Học viện Kỹ Thuật Mật mã\\ \TenHocPhanThuong}%
+  \fancyfoot[L]{\fontsize{10}{12}\selectfont \LaTeX\ by \SinhVien}%
+  \fancyfoot[R]{\fontsize{10}{12}\selectfont Trang \thepage}%
+  \renewcommand{\headrulewidth}{0.5pt}%
+  \renewcommand{\footrulewidth}{0.5pt}%
+}
+
+% ============================================================
+% ĐỊNH DẠNG CHƯƠNG, MỤC, TIỂU MỤC & CAPTION
+% ============================================================
+\titleformat{\chapter}[block]
+  {\centering\fontsize{14}{18}\selectfont\bfseries}
+  {CHƯƠNG \thechapter.\ }{0pt}{\MakeUppercase}
+\titlespacing*{\chapter}{0pt}{4pt}{14pt}
+
+\titleformat{\section}
+  {\fontsize{13}{16}\selectfont\bfseries}
+  {\thesection.\ }{0pt}{}
+\titlespacing*{\section}{0pt}{10pt}{4pt}
+
+\titleformat{\subsection}
+  {\fontsize{12}{15}\selectfont\bfseries}
+  {\thesubsection.\ }{0pt}{}
+\titlespacing*{\subsection}{0pt}{8pt}{3pt}
+
+\renewcommand{\contentsname}{MỤC LỤC}
+\renewcommand{\listfigurename}{DANH MỤC HÌNH ẢNH}
+\renewcommand{\listtablename}{DANH MỤC BẢNG BIỂU}
+\renewcommand{\figurename}{Hình}
+\renewcommand{\tablename}{Bảng}
+
+% Định dạng Mục lục / Danh mục hình / Danh mục bảng không cần gói tocloft
+\makeatletter
+\renewcommand{\tableofcontents}{%
+  \clearpage
+  \thispagestyle{plain}%
+  \begin{center}
+    {\fontsize{14}{17}\selectfont\bfseries \contentsname\par}
+  \end{center}
+  \vspace{4pt}
+  {\linespread{1.05}\selectfont\small\@starttoc{toc}}%
+}
+\renewcommand{\listoffigures}{%
+  \clearpage
+  \thispagestyle{plain}%
+  \begin{center}
+    {\fontsize{14}{18}\selectfont\bfseries \listfigurename\par}
+  \end{center}
+  \vspace{8pt}
+  \@starttoc{lof}%
+}
+\renewcommand{\listoftables}{%
+  \clearpage
+  \thispagestyle{plain}%
+  \begin{center}
+    {\fontsize{14}{18}\selectfont\bfseries \listtablename\par}
+  \end{center}
+  \vspace{8pt}
+  \@starttoc{lot}%
+}
+\renewcommand{\@dotsep}{1.8}
+\renewcommand*\l@chapter[2]{%
+  \ifnum \c@tocdepth >\m@ne
+    \addpenalty{-\@highpenalty}%
+    \vskip 0.28em \@plus\p@
+    \setlength\@tempdima{2.0em}%
+    \begingroup
+      \parindent \z@ \rightskip \@pnumwidth
+      \parfillskip -\@pnumwidth
+      \leavevmode \bfseries
+      \advance\leftskip\@tempdima
+      \hskip -\leftskip
+      #1\nobreak\leaders\hbox{$\m@th\mkern \@dotsep mu\hbox{.}\mkern \@dotsep mu$}\hfill
+      \nobreak\hb@xt@\@pnumwidth{\hss #2}\par
+      \penalty\@highpenalty
+    \endgroup
+  \fi
+}
+\renewcommand{\numberline}[1]{\hb@xt@\@tempdima{#1\hfil}}
+\let\orig@chapter\chapter
+\def\@chapapp{CHƯƠNG}
+\renewcommand*\l@section{\@dottedtocline{1}{1.2em}{2.3em}}
+\renewcommand*\l@subsection{\@dottedtocline{2}{3.2em}{3.0em}}
+\renewcommand*\l@figure{\@dottedtocline{1}{0em}{2.8em}}
+\renewcommand*\l@table{\@dottedtocline{1}{0em}{2.8em}}
+
+% Định dạng caption "Hình X.Y. ..." và "Bảng X.Y. ..."
+\long\def\@makecaption#1#2{%
+  \vskip 5pt
+  \sbox\@tempboxa{\small\textbf{#1.} #2}%
+  \ifdim \wd\@tempboxa >\hsize
+    \small\textbf{#1.} #2\par
+  \else
+    \global \@minipagefalse
+    \hb@xt@\hsize{\hfil\box\@tempboxa\hfil}%
+  \fi
+  \vskip 4pt
+}
+\makeatother
+
+% Hỗ trợ đặt hình/bảng đúng vị trí bằng minipage không cần gói float
+\renewcommand{\topfraction}{0.9}
+\renewcommand{\bottomfraction}{0.8}
+\renewcommand{\textfraction}{0.08}
+\renewcommand{\floatpagefraction}{0.75}
+\setcounter{topnumber}{4}
+\setcounter{bottomnumber}{4}
+\setcounter{totalnumber}{6}
+
+\numberwithin{equation}{chapter}
+
+% ============================================================
+% ĐỊNH DẠNG CODE VERILOG / TERMINAL
+% ============================================================
+\definecolor{codebg}{RGB}{248,249,250}
+\definecolor{codeframe}{RGB}{180,190,200}
+\definecolor{kwcolor}{RGB}{0,60,150}
+\definecolor{cmtcolor}{RGB}{0,120,50}
+\definecolor{numcolor}{RGB}{110,110,110}
+
+\lstdefinestyle{verilogstyle}{
+  language=Verilog,
+  backgroundcolor=\color{codebg},
+  frame=single,
+  rulecolor=\color{codeframe},
+  basicstyle=\ttfamily\fontsize{8.3}{10.5}\selectfont,
+  keywordstyle=\color{kwcolor}\bfseries,
+  commentstyle=\color{cmtcolor}\itshape,
+  stringstyle=\color{red!60!black},
+  numbers=left,
+  numberstyle=\tiny\color{numcolor},
+  numbersep=6pt,
+  breaklines=true,
+  showstringspaces=false,
+  tabsize=4,
+  aboveskip=6pt,
+  belowskip=6pt,
+  xleftmargin=12pt,
+  framexleftmargin=12pt
+}
+
+\lstdefinestyle{termstyle}{
+  backgroundcolor=\color{codebg},
+  frame=single,
+  rulecolor=\color{codeframe},
+  basicstyle=\ttfamily\fontsize{9}{11.5}\selectfont,
+  numbers=none,
+  breaklines=true,
+  showstringspaces=false,
+  aboveskip=6pt,
+  belowskip=6pt,
+  xleftmargin=6pt,
+  xrightmargin=6pt
+}
+
+% Kiểu node cho TikZ
+\tikzset{
+  blk/.style={
+    rectangle, rounded corners=2pt, draw=black!85, thick,
+    fill=blue!5, align=center, font=\footnotesize, inner sep=4pt
+  },
+  blksub/.style={
+    rectangle, rounded corners=2pt, draw=black!85, thick,
+    fill=green!6, align=center, font=\footnotesize, inner sep=4pt
+  },
+  blkio/.style={
+    rectangle, draw=black!85, thick,
+    fill=orange!10, align=center, font=\footnotesize, inner sep=4pt
+  },
+  arr/.style={-{Stealth[length=4.5pt,width=3.5pt]}, semithick},
+  fsmstate/.style={
+    rectangle, rounded corners=6pt, draw=black!85, thick,
+    fill=blue!6, minimum width=2.25cm, minimum height=0.82cm,
+    align=center, font=\footnotesize\bfseries
+  },
+  fsmerr/.style={
+    rectangle, rounded corners=6pt, draw=red!70!black, thick,
+    fill=red!8, minimum width=2.25cm, minimum height=0.82cm,
+    align=center, font=\footnotesize\bfseries
+  }
+}
+
+% ============================================================
+% BẮT ĐẦU TÀI LIỆU
+% ============================================================
+\begin{document}
+
+% ------------------------------------------------------------
+% TRANG BÌA (THEO FORM BÁO CÁO MẪU)
+% ------------------------------------------------------------
+\begin{titlepage}
+\thispagestyle{empty}
+
+\begin{tikzpicture}[remember picture, overlay]
+  \coordinate (NW) at ($(current page.north west)+(1.5cm,-1.3cm)$);
+  \coordinate (SE) at ($(current page.south east)+(-1.5cm,1.3cm)$);
+  \coordinate (NE) at ($(current page.north east)+(-1.5cm,-1.3cm)$);
+  \coordinate (SW) at ($(current page.south west)+(1.5cm,1.3cm)$);
+
+  \draw[line width=1.6pt] (NW) rectangle (SE);
+  \draw[line width=0.6pt] ($(NW)+(0.16cm,-0.16cm)$) rectangle ($(SE)+(-0.16cm,0.16cm)$);
+
+  \foreach \x/\sx/\sy in {NW/1/-1, NE/-1/-1, SW/1/1, SE/-1/1}{
+    \begin{scope}[shift={(\x)}, xscale=\sx, yscale=\sy]
+      \draw[line width=0.7pt] (0.16,0.16) rectangle (0.48,0.48);
+      \draw[line width=0.5pt] (0.48,0.16) rectangle (0.68,0.36);
+      \draw[line width=0.5pt] (0.16,0.48) rectangle (0.36,0.68);
+      \draw[line width=0.6pt] (0.68,0.26) -- (1.85,0.26);
+      \draw[line width=0.6pt] (0.26,0.68) -- (0.26,1.85);
+      \fill (0.32,0.32) circle (1.2pt);
+    \end{scope}
+  }
+\end{tikzpicture}
+
+\centering
+\vspace*{1.0cm}
+
+{\fontsize{14}{18}\selectfont\bfseries \TenTruong\par}
+\vspace{4pt}
+{\fontsize{13}{17}\selectfont\bfseries \TenKhoa\par}
+\vspace{6pt}
+\rule{1.2cm}{0.6pt}\hspace{4pt}$\square\square$\hspace{4pt}\rule{1.2cm}{0.6pt}
+
+\vspace{1.4cm}
+
+\IfFileExists{logo_kma.png}{%
+  \includegraphics[width=4.6cm]{logo_kma.png}\par
+}{%
+  \begin{tikzpicture}[scale=0.92]
+    \path[fill=red!75!black, draw=yellow!65!orange, line width=2pt]
+      (-1.6,1.7) -- (1.6,1.7) -- (1.55,-0.35)
+      .. controls (1.4,-1.35) and (0.55,-1.9) .. (0,-2.15)
+      .. controls (-0.55,-1.9) and (-1.4,-1.35) .. (-1.55,-0.35) -- cycle;
+    \node[white, font=\fontsize{12}{14}\selectfont\bfseries] at (0,0.98) {KMA};
+    \draw[white, line width=1.1pt] (-0.85,0.58) -- (0.85,0.58);
+    \node[white, font=\fontsize{8.2}{10}\selectfont\bfseries, align=center]
+      at (0,-0.25) {HỌC VIỆN\\ KỸ THUẬT\\ MẬT MÃ};
+    \node[yellow!85!white, font=\fontsize{9}{10}\selectfont\bfseries] at (0,-1.35) {1976};
+  \end{tikzpicture}\par
+}
+
+\vspace{1.5cm}
+
+{\fontsize{15}{20}\selectfont\bfseries BÁO CÁO ĐỀ TÀI CUỐI HỌC PHẦN\par}
+
+\vspace{0.85cm}
+
+{\fontsize{17}{24}\selectfont\bfseries \TenDeTaiDayDu\par}
+
+\vspace{1.05cm}
+
+{\fontsize{13.5}{18}\selectfont\bfseries HỌC PHẦN: \TenHocPhan\par}
+
+\vspace{1.5cm}
+
+\begin{flushleft}
+\hspace*{1.8cm}
+\begin{tabular}{@{}p{5.5cm} p{6.4cm}@{}}
+  \textbf{Giảng viên hướng dẫn:} & \textbf{\GiangVien} \\[8pt]
+  \textbf{Sinh viên thực hiện}   & \textbf{MSSV} \\[3pt]
+  \SinhVien                      & \MSSV
+\end{tabular}
+\end{flushleft}
+
+\vfill
+
+{\fontsize{13}{16}\selectfont\bfseries Hà Nội, \NamBaoCao\par}
+\vspace*{1.0cm}
+
+\end{titlepage}
+
+% ------------------------------------------------------------
+% PHẦN MỞ ĐẦU (ĐÁNH SỐ TRANG TỪ 1)
+% ------------------------------------------------------------
+\setcounter{page}{1}
+
+\tableofcontents
+\clearpage
+
+\phantomsection
+\addcontentsline{toc}{chapter}{DANH MỤC HÌNH ẢNH}
+\listoffigures
+\clearpage
+
+\phantomsection
+\addcontentsline{toc}{chapter}{DANH MỤC BẢNG BIỂU}
+\listoftables
+\clearpage
+
+% ------------------------------------------------------------
+% LỜI MỞ ĐẦU
+% ------------------------------------------------------------
+\phantomsection
+\addcontentsline{toc}{chapter}{LỜI MỞ ĐẦU}
+\chapter*{LỜI MỞ ĐẦU}
+
+Trong các hệ thống nhúng và thiết kế vi mạch số hiện đại trên nền tảng FPGA, việc giao tiếp với các ngoại vi tốc độ thấp như màn hình LCD, cảm biến nhiệt độ, đồng hồ thời gian thực (RTC) hay bộ nhớ EEPROM đóng vai trò rất quan trọng. Trong số các chuẩn giao tiếp nối tiếp phổ biến, chuẩn I2C (\textit{Inter-Integrated Circuit}) được sử dụng rộng rãi nhờ chỉ cần hai đường tín hiệu hai chiều là SCL (đường xung nhịp) và SDA (đường dữ liệu), cho phép kết nối đồng thời nhiều thiết bị Slave trên cùng một bus thông qua địa chỉ định danh duy nhất.
+
+Khi tích hợp nhiều thiết bị I2C lên cùng một bo mạch hoặc trong quá trình thử nghiệm phần cứng thực tế, một bài toán thường gặp là xác định chính xác xem có những thiết bị nào đang hoạt động trên bus và địa chỉ 7-bit thực tế của chúng là bao nhiêu. Ví dụ, module mở rộng I/O PCF8574 gắn sau màn hình LCD1602 thường có hai địa chỉ phổ biến là \texttt{0x27} đối với chip PCF8574T và \texttt{0x3F} đối với chip PCF8574AT. Nếu thiết kế chỉ gán cứng một địa chỉ cố định thì rất dễ gặp lỗi không hiển thị khi đổi module phần cứng. Một bộ \textit{I2C Master Scanner} triển khai trực tiếp trên FPGA giúp tự động quét toàn bộ dải địa chỉ hợp lệ mà không cần bộ vi xử lý mềm (\textit{soft-core processor}), tiết kiệm đáng kể tài nguyên logic.
+
+Xuất phát từ nhu cầu thực tế đó, đề tài \textbf{``Thiết kế và kiểm chứng hệ thống I2C Master quét bus (scan địa chỉ thiết bị) trên FPGA''} được lựa chọn nhằm nghiên cứu giao thức I2C, xây dựng kiến trúc RTL đồng bộ bằng ngôn ngữ Verilog HDL, thiết kế bộ điều khiển hiển thị LCD1602 qua PCF8574 tự động nhận địa chỉ \texttt{found\_addr}, đồng thời tích hợp kênh log UART TX gửi trực tiếp kết quả quét và trạng thái LCD về máy tính.
+
+Hệ thống được triển khai và kiểm chứng thực tế trên bo mạch \textbf{Digilent Arty A7-35T} sử dụng chip FPGA \textbf{Xilinx Artix-7 (xc7a35ticsg324-1L)} với xung nhịp hệ thống 100~MHz, tốc độ bus I2C chuẩn 100~kHz (\textit{Standard Mode}), quét dải địa chỉ 7-bit từ \texttt{0x08} đến \texttt{0x77} và truyền dữ liệu giám sát qua UART ở tốc độ 115200~baud (8N1). Nội dung báo cáo trình bày đầy đủ từ cơ sở lý thuyết, kiến trúc phần cứng RTL, quy trình mô phỏng -- gỡ lỗi phần cứng thực tế, kết quả chạy thật trên mạch cho tới phân tích tài nguyên, timing và công suất sau triển khai trên AMD/Xilinx Vivado~2022.2.
+
+\clearpage
+
+% ============================================================
+% CHƯƠNG 1. TỔNG QUAN ĐỀ TÀI VÀ BÀI TOÁN THIẾT KẾ
+% ============================================================
+\chapter{TỔNG QUAN ĐỀ TÀI VÀ BÀI TOÁN THIẾT KẾ}
+
+\section{Tổng quan về chuẩn giao tiếp I2C}
+
+Chuẩn giao tiếp I2C (\textit{Inter-Integrated Circuit}) do hãng Philips Semiconductors (nay là NXP Semiconductors) phát triển vào đầu thập niên 1980 nhằm đơn giản hóa việc kết nối các vi mạch số trong thiết bị điện tử. I2C là giao thức nối tiếp đồng bộ, bán song công (\textit{half-duplex}), hoạt động theo mô hình Master--Slave (hoặc Controller--Target theo chuẩn mới) và chỉ sử dụng hai đường dây tín hiệu chính:
+\begin{itemize}
+  \item \textbf{SCL (Serial Clock):} Đường xung nhịp đồng bộ do thiết bị Master tạo ra để định thời điểm lấy mẫu và thay đổi dữ liệu trên bus.
+  \item \textbf{SDA (Serial Data):} Đường dữ liệu hai chiều mang thông tin địa chỉ, bit điều khiển đọc/ghi (R/W), byte dữ liệu và bit xác nhận (ACK/NACK).
+\end{itemize}
+
+Cả hai đường SCL và SDA đều được thiết kế theo cấu trúc cực máng hở (\textit{open-drain}) kết hợp điện trở kéo lên (\textit{pull-up resistor}). Điều này cho phép nhiều thiết bị cùng mắc song song trên bus mà không gây xung đột ngắn mạch giữa mức cao và mức thấp (tính chất \textit{wired-AND}). Theo đặc tả NXP UM10204, giao thức I2C hỗ trợ nhiều mức tốc độ truyền: \textit{Standard Mode} (100~kbit/s), \textit{Fast Mode} (400~kbit/s), \textit{Fast Mode Plus} (1~Mbit/s) và \textit{High-Speed Mode} (3,4~Mbit/s). Trong các ứng dụng giao tiếp ngoại vi thông thường như LCD1602, cảm biến môi trường hay EEPROM, chế độ \textit{Standard Mode} 100~kHz là lựa chọn phổ biến nhờ tính ổn định cao và ít nhạy cảm với điện dung ký sinh trên dây nối.
+
+\section{Tổng quan về bài toán quét bus I2C và hiển thị kết quả}
+
+Trong thiết kế hệ thống số trên FPGA, khác với vi điều khiển có sẵn thư viện phần mềm quét I2C, việc kiểm tra sự hiện diện và địa chỉ của các module ngoại vi I2C đòi hỏi thiết kế trực tiếp mạch phần cứng RTL có khả năng chủ động phát điều kiện \texttt{START}, gửi tuần tự từng địa chỉ Slave 7-bit kèm bit ghi (\texttt{W = 0}), lắng nghe phản hồi \texttt{ACK/NACK} tại xung nhịp thứ 9 và kết thúc bằng điều kiện \texttt{STOP}.
+
+Kết quả quét được phản hồi trực quan cho người vận hành qua ba kênh độc lập:
+\begin{itemize}
+  \item \textbf{Đèn LED trạng thái trên bo mạch:} Cho biết tức thời các trạng thái đang quét (\texttt{scan\_busy}), hoàn tất quét (\texttt{scan\_done\_latched}) và số lượng thiết bị phát hiện được theo mã nhị phân trên 2 LED (\texttt{device\_count[1:0]}).
+  \item \textbf{Màn hình LCD1602 giao tiếp I2C (PCF8574):} Hiển thị trực tiếp thông báo \texttt{I2C SCAN DONE}, số lượng thiết bị \texttt{N=xxx} và địa chỉ thiết bị cuối cùng tìm thấy \texttt{LAST=xx} ở dạng thập lục phân. Đặc biệt, hệ thống tự động sử dụng địa chỉ \texttt{found\_addr} vừa quét được thay vì gán cứng một địa chỉ cố định, giúp tương thích cả chip PCF8574T (\texttt{0x27}) lẫn PCF8574AT (\texttt{0x3F}).
+  \item \textbf{Kênh log UART gửi lên máy tính:} In chi tiết từng địa chỉ \texttt{FOUND: 0xXX}, tổng kết \texttt{DONE N=XXX LAST=XX} và trạng thái khởi tạo LCD (\texttt{LCD OK} hoặc mã lỗi \texttt{LCD ERR XX A/D}) qua cổng USB-UART tích hợp sẵn trên kit Arty A7-35T, kèm cơ chế tự động gửi lại trạng thái mỗi 2 giây.
+\end{itemize}
+
+\section{Bài toán và yêu cầu thiết kế}
+
+\subsection{Yêu cầu chức năng}
+
+Đề tài thực hiện thiết kế và kiểm chứng hệ thống I2C Master quét bus tích hợp hiển thị LCD1602 và giám sát UART trên FPGA với các yêu cầu chức năng chính sau:
+\begin{itemize}
+  \item Hoạt động hoàn toàn đồng bộ trên một miền xung nhịp duy nhất 100~MHz, sinh nhịp điều khiển bus I2C tốc độ 100~kHz thông qua xung cho phép (\textit{Clock Enable tick}) 400~kHz.
+  \item Quét tự động dải địa chỉ 7-bit hợp lệ từ \texttt{0x08} đến \texttt{0x77} (112 địa chỉ) ngay sau khi khởi động hoặc mỗi lần nhấn nút reset \texttt{BTN0}.
+  \item Chia sẻ chung một lõi \texttt{i2c\_master} cho cả tác vụ quét bus (giao dịch 1 byte địa chỉ) và tác vụ ghi dữ liệu điều khiển LCD1602 qua PCF8574 (giao dịch 2 byte gồm địa chỉ và dữ liệu).
+  \item Tự động sử dụng địa chỉ \texttt{found\_addr} do bộ quét phát hiện được để giao tiếp với module LCD1602 I2C thông qua tham số \texttt{USE\_FOUND\_ADDR}.
+  \item Ghi nhận trạng thái hoàn tất/lỗi của quá trình khởi tạo LCD (kèm chỉ số lệnh lỗi và phân biệt lỗi NACK địa chỉ/NACK dữ liệu) và truyền log văn bản thời gian thực qua UART 115200~baud (8N1) lên máy tính, lặp lại định kỳ mỗi 2 giây.
+\end{itemize}
+
+\subsection{Các thông số thiết kế mục tiêu}
+
+Các thông số kỹ thuật chính của hệ thống được tổng hợp trong Bảng~\ref{tab:design_specs}.
+
+\begin{table}[!htbp]
+  \centering
+  \caption{Các thông số thiết kế mục tiêu của hệ thống.}
+  \label{tab:design_specs}
+  \begin{tabular}{|l|l|}
+    \hline
+    \textbf{Thông số} & \textbf{Giá trị} \\ \hline
+    Xung nhịp hệ thống ($f_{\text{clk}}$) & 100~MHz (chu kỳ 10~ns) \\ \hline
+    Tốc độ bus I2C ($f_{\text{SCL}}$) & 100~kHz (Standard Mode) \\ \hline
+    Tần số xung tick điều khiển FSM & 400~kHz (4 tick / chu kỳ SCL) \\ \hline
+    Dải địa chỉ quét (7-bit) & \texttt{0x08} đến \texttt{0x77} (112 địa chỉ) \\ \hline
+    Chuẩn giao tiếp hiển thị ngoại vi & LCD1602 qua PCF8574 (chế độ 4-bit) \\ \hline
+    Cấu hình địa chỉ LCD & Tự động theo \texttt{found\_addr} (dự phòng \texttt{0x27}) \\ \hline
+    Giao diện log máy tính & UART TX 115200~baud, định dạng 8N1 \\ \hline
+    Bộ đệm địa chỉ UART Logger & FIFO vòng 16 phần tử $\times$ 7~bit \\ \hline
+    Chu kỳ lặp trạng thái UART & 2 giây sau khi quét xong \\ \hline
+    Hiển thị trạng thái tại chỗ & 4 LED đơn (\texttt{LD4}--\texttt{LD7}) \\ \hline
+    Nền tảng FPGA & Digilent Arty A7-35T (\texttt{xc7a35ticsg324-1L}) \\ \hline
+    Công cụ phát triển & AMD/Xilinx Vivado 2022.2 (kèm XSim) \\ \hline
+  \end{tabular}
+\end{table}
+
+\subsection{Các tiêu chí đánh giá thiết kế}
+
+Thiết kế được đánh giá toàn diện theo bốn nhóm tiêu chí:
+\begin{itemize}
+  \item \textbf{Tính chính xác chức năng:} Mô phỏng XSim kiểm chứng chuỗi giao dịch điều khiển LCD1602 đạt đúng 136 lần ghi PCF8574 và kiểm chứng thực tế trên phần cứng Arty A7-35T + LCD1602.
+  \item \textbf{Tài nguyên phần cứng:} Thống kê số lượng Slice LUT, Flip-Flop, Slice, CARRY4, Distributed RAM, IOB và BUFG sau công đoạn Place \& Route trên FPGA \texttt{xc7a35ticsg324-1L}.
+  \item \textbf{Đáp ứng thời gian (Timing):} Kiểm tra các chỉ tiêu Setup (WNS, TNS), Hold (WHS, THS), Pulse Width (WPWS, TPWS) và xác định đường truyền tới hạn tại xung nhịp 100~MHz.
+  \item \textbf{Công suất và độ tin cậy vận hành:} Phân tích công suất tĩnh/động ước tính từ Vivado, kiểm tra DRC, tạo Bitstream sạch và đối chiếu log UART thực tế trên phần mềm Hercules.
+\end{itemize}
+
+% ============================================================
+% CHƯƠNG 2. CƠ SỞ LÝ THUYẾT GIAO THỨC I2C, LCD1602 VÀ UART
+% ============================================================
+\chapter{CƠ SỞ LÝ THUYẾT GIAO THỨC I2C, LCD1602 VÀ UART}
+
+\section{Đặc trưng điện và kiến trúc bus I2C open-drain}
+
+Điểm khác biệt cốt lõi của bus I2C so với các chuẩn đẩy-kéo (\textit{push-pull}) như SPI hay UART là tầng ngõ ra kiểu cực máng hở (\textit{open-drain}). Mỗi thiết bị trên bus chỉ có khả năng \textbf{kéo đường dây xuống mức logic~0} thông qua transistor MOSFET nối GND, hoặc \textbf{nhả đường dây về trạng thái trở kháng cao (High-Z)} để điện trở kéo lên $R_p$ bên ngoài (hoặc điện trở pull-up nội của FPGA) kéo đường dây lên mức logic~1 ($V_{DD}$).
+
+Trong mã Verilog HDL cho FPGA Xilinx Artix-7, giao diện open-drain được mô tả bằng phép gán ba trạng thái suy ra bộ đệm \texttt{OBUFT}:
+\begin{equation}
+  \texttt{line} =
+  \begin{cases}
+    \texttt{1'b0}, & \text{khi } \texttt{drive\_low} = 1 \\
+    \texttt{1'bz}, & \text{khi } \texttt{drive\_low} = 0
+  \end{cases}
+\end{equation}
+
+Kiến trúc tổng quát của bus I2C với một Master (FPGA Arty A7-35T) và nhiều thiết bị Slave được minh họa trên Hình~\ref{fig:i2c_bus}. Giá trị điện trở pull-up $R_p$ thường được chọn trong khoảng $2,2\,\text{k}\Omega$ đến $4,7\,\text{k}\Omega$ để đảm bảo thời gian tăng cạnh xung ($t_r \le 1000\,\text{ns}$ ở Standard Mode) phù hợp với điện dung đường bus $C_b$ mà không gây dòng tiêu thụ quá lớn khi kéo mức thấp. Trên bo mạch Arty A7-35T, các chân Pmod JA hoạt động ở mức \texttt{LVCMOS33} (3,3~V), do đó trong tệp ràng buộc \texttt{i2c.xdc} cần bật \texttt{PULLUP true} cho cả \texttt{i2c\_scl} và \texttt{i2c\_sda}; khi nối với module LCD1602 cấp nguồn 5~V, cần chú ý kiểm tra mức điện áp kéo lên trên module để đảm bảo an toàn cho chân I/O 3,3~V của FPGA.
+
+\begin{figure}[!htbp]
+  \centering
+  \begin{tikzpicture}[scale=0.92]
+    \node[font=\footnotesize\bfseries] at (0.85, 3.15) {$V_{DD}$ (3,3~V)};
+    \draw[thick] (0.0, 2.8) -- (1.7, 2.8);
+
+    % Trở pull-up SCL
+    \draw[thick] (0.5, 2.8) -- (0.5, 2.5);
+    \draw[thick] (0.38, 2.5) rectangle (0.62, 1.9);
+    \draw[thick] (0.5, 1.9) -- (0.5, 1.45);
+    \node[left, font=\scriptsize] at (0.35, 2.2) {$R_p$};
+
+    % Trở pull-up SDA
+    \draw[thick] (1.2, 2.8) -- (1.2, 2.5);
+    \draw[thick] (1.08, 2.5) rectangle (1.32, 1.9);
+    \draw[thick] (1.2, 1.9) -- (1.2, 0.85);
+    \node[right, font=\scriptsize] at (1.35, 2.2) {$R_p$};
+
+    % Đường bus SCL và SDA
+    \draw[line width=1.2pt, blue!70!black] (-2.6, 1.45) -- (9.3, 1.45);
+    \draw[line width=1.2pt, red!70!black]  (-2.6, 0.85) -- (9.3, 0.85);
+    \node[above left, font=\footnotesize\bfseries, blue!70!black] at (9.3, 1.45) {SCL};
+    \node[below left, font=\footnotesize\bfseries, red!70!black]  at (9.3, 0.85) {SDA};
+
+    % Master
+    \node[blk, minimum width=2.55cm, minimum height=1.75cm] at (-3.1, -0.05)
+      {\textbf{I2C Master}\\ FPGA Artix-7\\ \scriptsize(Pmod JA1/JA2)};
+    \draw[thick, blue!70!black] (-2.2, 0.82) -- (-2.2, 1.45);
+    \draw[thick, red!70!black]  (-1.85, 0.82) -- (-1.85, 0.85);
+    \fill[blue!70!black] (-2.2, 1.45) circle (1.6pt);
+    \fill[red!70!black]  (-1.85, 0.85) circle (1.6pt);
+
+    % Slave 1
+    \node[blk, minimum width=2.5cm, minimum height=1.4cm, fill=green!7] at (3.0, -0.58)
+      {\textbf{Slave 1}\\ LCD1602 (PCF8574)\\ \scriptsize\texttt{0x27 / 0x3F}};
+    \draw[thick, blue!70!black] (2.65, 0.12) -- (2.65, 1.45);
+    \draw[thick, red!70!black]  (3.35, 0.12) -- (3.35, 0.85);
+    \fill[blue!70!black] (2.65, 1.45) circle (1.6pt);
+    \fill[red!70!black]  (3.35, 0.85) circle (1.6pt);
+
+    % Slave 2
+    \node[blk, minimum width=2.2cm, minimum height=1.4cm, fill=green!7] at (5.85, -0.58)
+      {\textbf{Slave 2}\\ EEPROM\\ \scriptsize\texttt{0x50}};
+    \draw[thick, blue!70!black] (5.5, 0.12) -- (5.5, 1.45);
+    \draw[thick, red!70!black]  (6.2, 0.12) -- (6.2, 0.85);
+    \fill[blue!70!black] (5.5, 1.45) circle (1.6pt);
+    \fill[red!70!black]  (6.2, 0.85) circle (1.6pt);
+
+    % Slave k
+    \node[blk, minimum width=2.15cm, minimum height=1.4cm, fill=green!7] at (8.45, -0.58)
+      {\textbf{Slave $k$}\\ Cảm biến\\ \scriptsize\texttt{0x08..0x77}};
+    \draw[thick, blue!70!black] (8.1, 0.12) -- (8.1, 1.45);
+    \draw[thick, red!70!black]  (8.8, 0.12) -- (8.8, 0.85);
+    \fill[blue!70!black] (8.1, 1.45) circle (1.6pt);
+    \fill[red!70!black]  (8.8, 0.85) circle (1.6pt);
+  \end{tikzpicture}
+  \caption{Kiến trúc bus I2C open-drain kết nối Master FPGA và các thiết bị Slave.}
+  \label{fig:i2c_bus}
+\end{figure}
+
+\section{Khung truyền giao thức I2C}
+
+Một giao dịch ghi dữ liệu chuẩn trên bus I2C diễn ra tuần tự qua năm thành phần (Hình~\ref{fig:i2c_frame}):
+\begin{enumerate}
+  \item \textbf{Điều kiện START (S):} Master kéo đường SDA từ mức~1 xuống mức~0 trong khi đường SCL giữ ở mức~1.
+  \item \textbf{Byte địa chỉ và bit R/W:} Master truyền 7 bit địa chỉ Slave theo thứ tự từ MSB đến LSB ($A_6 \dots A_0$), tiếp theo là 1 bit chọn hướng truyền (\texttt{R/W = 0} cho thao tác ghi, \texttt{R/W = 1} cho thao tác đọc). Dữ liệu trên SDA chỉ được thay đổi khi SCL ở mức~0 và phải giữ ổn định khi SCL ở mức~1.
+  \item \textbf{Bit xác nhận ACK/NACK địa chỉ:} Ở xung nhịp thứ 9, Master nhả đường SDA về High-Z. Nếu có Slave khớp địa chỉ, Slave kéo SDA xuống mức~0 (\textbf{ACK}); ngược lại SDA giữ mức~1 (\textbf{NACK}).
+  \item \textbf{Byte dữ liệu và ACK dữ liệu (tùy chọn):} Ở chế độ quét bus (\texttt{send\_data = 0}), Master dừng ngay sau \texttt{ACK\_ADDR}. Ở chế độ ghi LCD1602 (\texttt{send\_data = 1}), nếu nhận ACK địa chỉ thì Master gửi tiếp 8 bit dữ liệu ($D_7 \dots D_0$) và đọc bit ACK thứ hai từ PCF8574.
+  \item \textbf{Điều kiện STOP (P):} Master nhả đường SDA từ mức~0 lên mức~1 trong khi đường SCL ở mức~1, giải phóng bus về trạng thái rảnh (IDLE: SCL = 1, SDA = 1).
+\end{enumerate}
+
+\begin{figure}[!htbp]
+  \centering
+  \begin{tikzpicture}[scale=1.02]
+    \def\h{0.78}
+    \draw[thick, fill=orange!20] (0,0) rectangle (0.95,\h) node[pos=.5, font=\footnotesize\bfseries] {S};
+    \draw[thick, fill=blue!12]   (0.95,0) rectangle (4.05,\h) node[pos=.5, font=\footnotesize\bfseries] {ADDR[6:0]};
+    \draw[thick, fill=yellow!25] (4.05,0) rectangle (4.95,\h) node[pos=.5, font=\footnotesize\bfseries] {W(0)};
+    \draw[thick, fill=green!20]  (4.95,0) rectangle (6.05,\h) node[pos=.5, font=\footnotesize\bfseries] {ACK};
+    \draw[thick, fill=cyan!12]   (6.05,0) rectangle (9.25,\h) node[pos=.5, font=\footnotesize\bfseries] {DATA[7:0]};
+    \draw[thick, fill=green!20]  (9.25,0) rectangle (10.35,\h) node[pos=.5, font=\footnotesize\bfseries] {ACK};
+    \draw[thick, fill=red!18]    (10.35,0) rectangle (11.3,\h) node[pos=.5, font=\footnotesize\bfseries] {P};
+
+    \node[above=4pt, font=\scriptsize] at (0.475,\h) {Start};
+    \node[above=4pt, font=\scriptsize] at (2.95,\h) {Địa chỉ 7-bit + R/W (MSB trước)};
+    \node[above=4pt, font=\scriptsize] at (5.5,\h) {Slave};
+    \node[above=4pt, font=\scriptsize] at (7.65,\h) {Khi \texttt{send\_data}=1};
+    \node[above=4pt, font=\scriptsize] at (9.8,\h) {Slave};
+    \node[above=4pt, font=\scriptsize] at (10.825,\h) {Stop};
+
+    \draw[thick] (0,-0.25) -- (5.95,-0.25);
+    \draw[thick] (0,-0.12) -- (0,-0.25);
+    \draw[thick] (5.95,-0.12) -- (5.95,-0.25);
+    \node[below=2pt, font=\scriptsize] at (2.975,-0.25) {Quét bus: chỉ 1 byte địa chỉ};
+
+    \draw[thick] (6.15,-0.25) -- (11.3,-0.25);
+    \draw[thick] (6.15,-0.12) -- (6.15,-0.25);
+    \draw[thick] (11.3,-0.12) -- (11.3,-0.25);
+    \node[below=2pt, font=\scriptsize] at (8.725,-0.25) {Ghi LCD1602: đủ 2 byte (ADDR + DATA)};
+
+    \node[font=\scriptsize\itshape] at (2.5,-0.95) {8 bit};
+    \node[font=\scriptsize\itshape] at (5.5,-0.95) {1 bit};
+    \node[font=\scriptsize\itshape] at (7.65,-0.95) {8 bit};
+    \node[font=\scriptsize\itshape] at (9.8,-0.95) {1 bit};
+  \end{tikzpicture}
+  \caption{Cấu trúc khung truyền giao thức I2C dùng trong chế độ quét bus và chế độ ghi LCD1602.}
+  \label{fig:i2c_frame}
+\end{figure}
+
+\section{Không gian địa chỉ 7-bit và nguyên lý quét bus}
+
+Địa chỉ Slave 7-bit cho phép đánh địa chỉ tối đa $2^7 = 128$ giá trị từ \texttt{0x00} đến \texttt{0x7F}. Theo đặc tả I2C của NXP, 16 địa chỉ ở hai đầu dải được dành riêng cho các mục đích đặc biệt:
+\begin{itemize}
+  \item \textbf{\texttt{0x00}--\texttt{0x07}:} General Call (\texttt{0x00}), CBUS (\texttt{0x01}), định dạng bus khác (\texttt{0x02}), mã chế độ High-Speed (\texttt{0x04}--\texttt{0x07}).
+  \item \textbf{\texttt{0x78}--\texttt{0x7F}:} Tiền tố địa chỉ 10-bit (\texttt{0x78}--\texttt{0x7B}) và các mã dự phòng cho tương lai (\texttt{0x7C}--\texttt{0x7F}).
+\end{itemize}
+
+Vì vậy, dải địa chỉ hợp lệ dành cho thiết bị Slave 7-bit thông thường gồm:
+\begin{equation}
+  N_{\text{addr}} = \texttt{0x77} - \texttt{0x08} + 1 = 119 - 8 + 1 = 112 \text{ địa chỉ}
+\end{equation}
+
+Với mỗi địa chỉ $a \in [\texttt{0x08}, \texttt{0x77}]$, bộ quét thực hiện một giao dịch ghi rỗng (chỉ gửi byte $\{a, \texttt{1'b0}\}$). Số xung tick cần cho mỗi địa chỉ (4 tick/bit) gồm: 3 tick cho \texttt{START}, $8 \times 4 = 32$ tick cho 8 bit địa chỉ/R/W, 4 tick cho \texttt{ACK\_ADDR} và 4 tick cho \texttt{STOP}, tổng cộng $43$ tick. Với $f_{\text{tick}} = 400\,\text{kHz}$ ($T_{\text{tick}} = 2,5\,\mu\text{s}$), thời gian quét xấp xỉ cho toàn bộ bus là:
+\begin{equation}
+  T_{\text{scan}} \approx 112 \times 43 \times 2,5\,\mu\text{s} = 12,04\,\text{ms}
+\end{equation}
+
+\section{Giao tiếp LCD1602 qua chip mở rộng PCF8574}
+
+Màn hình ký tự LCD1602 sử dụng bộ điều khiển HD44780 hỗ trợ chế độ 8-bit và 4-bit song song. Để tiết kiệm chân I/O trên FPGA, module LCD1602 I2C ghép thêm IC mở rộng I/O 8-bit \textbf{PCF8574T} (dải địa chỉ \texttt{0x20}--\texttt{0x27}, mặc định \texttt{0x27}) hoặc \textbf{PCF8574AT} (dải địa chỉ \texttt{0x38}--\texttt{0x3F}, mặc định \texttt{0x3F}). Cách ánh xạ byte dữ liệu PCF8574 sang chân LCD1602 được minh họa trên Hình~\ref{fig:pcf8574_map}.
+
+\begin{figure}[!htbp]
+  \centering
+  \begin{tikzpicture}[scale=0.92]
+    \foreach \i/\p/\sig/\col in {
+      0/P7/D7/blue!14,
+      1/P6/D6/blue!14,
+      2/P5/D5/blue!14,
+      3/P4/D4/blue!14,
+      4/P3/BL/yellow!25,
+      5/P2/E/green!20,
+      6/P1/RW/orange!20,
+      7/P0/RS/red!15
+    }{
+      \draw[thick, fill=\col] (\i*1.3, 0) rectangle (\i*1.3+1.3, 0.9);
+      \node[font=\footnotesize\bfseries] at (\i*1.3+0.65, 0.62) {\p};
+      \node[font=\scriptsize] at (\i*1.3+0.65, 0.25) {\sig};
+    }
+    \node[above, font=\footnotesize\bfseries] at (2.6, 0.98) {4 bit dữ liệu LCD (nibble cao/thấp)};
+    \node[above, font=\footnotesize\bfseries] at (7.8, 0.98) {4 bit điều khiển};
+    \node[below, font=\scriptsize] at (5.2, -0.1) {BL = 1 (bật đèn nền), RW = 0 (ghi), RS = 0 (lệnh) / RS = 1 (ký tự)};
+    \node[below, font=\scriptsize] at (5.2, -0.52) {Mỗi nibble cần 2 lần ghi I2C liên tiếp để tạo sườn xuống chân Enable ($E: 1 \rightarrow 0$)};
+  \end{tikzpicture}
+  \caption{Ánh xạ byte dữ liệu PCF8574 (\texttt{P7..P0}) sang giao tiếp LCD1602 chế độ 4-bit.}
+  \label{fig:pcf8574_map}
+\end{figure}
+
+Vì mỗi lần chỉ truyền được 4 bit dữ liệu, một lệnh hoặc ký tự ASCII 8-bit được tách thành nửa byte cao (\texttt{byte[7:4]}) và nửa byte thấp (\texttt{byte[3:0]}). Mỗi nửa byte phải gửi 2 lần liên tiếp qua I2C (\texttt{E = 1} rồi \texttt{E = 0}) để HD44780 chốt dữ liệu tại sườn xuống chân \texttt{E}, tức là 4 giao dịch ghi I2C cho mỗi byte thông thường. Riêng 4 lệnh khởi tạo vào chế độ 4-bit (\texttt{0x03}, \texttt{0x03}, \texttt{0x03}, \texttt{0x02}) chỉ gửi 1 nửa byte (2 giao dịch/lệnh) kèm các khoảng trễ theo datasheet HD44780 ($\ge 4,1\,\text{ms}$ sau lệnh \texttt{0x03} đầu tiên, $\ge 100\,\mu\text{s}$ sau các lệnh kế tiếp và $\ge 1,52\,\text{ms}$ sau lệnh xóa màn hình \texttt{0x01}).
+
+\section{Giao thức truyền nối tiếp UART}
+
+Để gửi trực tiếp kết quả quét bus và trạng thái khởi tạo LCD lên terminal máy tính thông qua chip cầu nối USB-UART FT2232HQ tích hợp sẵn trên Arty A7-35T, đề tài sử dụng bộ phát UART không đồng bộ theo chuẩn \textbf{8N1} (1 bit Start mức~0, 8 bit dữ liệu LSB trước, không bit chẵn lẻ, 1 bit Stop mức~1).
+
+Ở tốc độ baud $B = 115200\,\text{bit/s}$ với xung nhịp hệ thống $f_{\text{clk}} = 100\,\text{MHz}$, số chu kỳ clock cho mỗi bit UART là:
+\begin{equation}
+  N_{\text{baud}} = \left\lfloor \frac{f_{\text{clk}}}{B} \right\rfloor = \left\lfloor \frac{100\,000\,000}{115\,200} \right\rfloor = 868 \text{ chu kỳ}
+\end{equation}
+Tốc độ baud thực tế đạt $100\,000\,000 / 868 \approx 115\,207,4\,\text{bit/s}$, sai số chỉ $+0,006\%$ — hoàn toàn nằm sâu trong giới hạn cho phép ($\pm 2\%$) của các bộ thu UART trên máy tính.
+
+% ============================================================
+% CHƯƠNG 3. KIẾN TRÚC VÀ HIỆN THỰC PHẦN CỨNG RTL
+% ============================================================
+\chapter{KIẾN TRÚC VÀ HIỆN THỰC PHẦN CỨNG RTL}
+
+\section{Kiến trúc tổng thể của hệ thống}
+
+Hệ thống được thiết kế theo hướng mô-đun hóa rõ ràng trên một miền xung nhịp đồng bộ duy nhất 100~MHz (\texttt{CLK100MHZ}) và tín hiệu reset tích cực mức cao (\texttt{reset\_btn} nối với nút nhấn \texttt{BTN0}). Module đỉnh \texttt{i2c\_master\_scanner\_top} tích hợp bảy khối chức năng phối hợp với nhau như trên Hình~\ref{fig:sys_arch}:
+\begin{itemize}
+  \item \texttt{clock\_divider}: Chia tần từ 100~MHz xuống xung cho phép \texttt{i2c\_tick} tần số 400~kHz.
+  \item \texttt{i2c\_scanner}: Quét tuần tự dải địa chỉ \texttt{0x08..0x77}, đếm số thiết bị và chốt địa chỉ tìm được gần nhất (\texttt{found\_addr}).
+  \item \texttt{lcd1602\_i2c}: Chờ quét xong, tự động chọn địa chỉ \texttt{found\_addr} (khi \texttt{device\_count != 0}), thực hiện chuỗi khởi tạo 4-bit và hiển thị thông tin lên LCD1602.
+  \item \textbf{Bộ ghép kênh (MUX):} Chuyển quyền điều khiển \texttt{i2c\_master} từ bộ quét sang bộ điều khiển LCD ngay khi cờ \texttt{scan\_done\_latched} lên mức~1.
+  \item \texttt{i2c\_master}: Thực hiện giao dịch I2C vật lý (1 byte khi quét bus, 2 byte khi ghi LCD) và điều khiển cặp chân open-drain \texttt{i2c\_scl}, \texttt{i2c\_sda}.
+  \item \texttt{uart\_logger} và \texttt{uart\_tx}: Đệm địa chỉ vào FIFO 16 phần tử, phát chuỗi log ASCII qua chân \texttt{D10} và lặp lại bản tin trạng thái mỗi 2 giây.
+\end{itemize}
+
+\begin{figure}[!htbp]
+  \centering
+  \begin{tikzpicture}[scale=0.80, transform shape]
+    \node[blk, minimum width=3.1cm, minimum height=1.05cm] (clkdiv) at (0, 3.6)
+      {\textbf{clock\_divider}\\ \scriptsize 100 MHz $\rightarrow$ 400 kHz tick};
+    \node[blk, minimum width=3.1cm, minimum height=1.4cm] (scan) at (0, 1.55)
+      {\textbf{i2c\_scanner}\\ \scriptsize Quét \texttt{0x08..0x77}\\ \scriptsize \texttt{device\_count, found\_addr}};
+    \node[blk, minimum width=3.1cm, minimum height=1.45cm] (lcd) at (0, -0.75)
+      {\textbf{lcd1602\_i2c}\\ \scriptsize PCF8574 4-bit FSM\\ \scriptsize Dùng \texttt{found\_addr}};
+    \node[trapezium, trapezium angle=70, shape border rotate=270, draw=black!85, thick, fill=yellow!20,
+      minimum width=1.8cm, minimum height=0.8cm, font=\scriptsize\bfseries] (mux) at (4.1, 0.45) {MUX};
+    \node[blk, minimum width=3.0cm, minimum height=1.9cm] (mst) at (7.8, 0.9)
+      {\textbf{i2c\_master}\\ \scriptsize FSM 6 trạng thái\\ \scriptsize Standard Mode\\ \scriptsize 100 kHz};
+    \node[blkio, minimum width=2.3cm, minimum height=1.25cm] (i2cpin) at (12.1, 0.9)
+      {\textbf{I2C Bus}\\ \scriptsize \texttt{i2c\_scl} (G13)\\ \scriptsize \texttt{i2c\_sda} (B11)};
+    \node[blksub, minimum width=3.2cm, minimum height=1.4cm] (ulog) at (4.1, -2.85)
+      {\textbf{uart\_logger}\\ \scriptsize FIFO 16$\times$7 bit\\ \scriptsize Lặp trạng thái mỗi 2s};
+    \node[blksub, minimum width=2.5cm, minimum height=1.15cm] (utx) at (8.5, -2.85)
+      {\textbf{uart\_tx}\\ \scriptsize 115200 8N1};
+    \node[blkio, minimum width=2.15cm, minimum height=1.0cm] (upin) at (12.1, -2.85)
+      {\textbf{PC Terminal}\\ \scriptsize \texttt{uart\_tx} (D10)};
+    \node[blkio, minimum width=2.9cm, minimum height=1.0cm] (leds) at (0, -2.85)
+      {\textbf{4 LED (LD4..LD7)}\\ \scriptsize \texttt{H5, J5, T9, T10}};
+
+    \draw[arr] (clkdiv.east) -| node[above, pos=0.25, font=\scriptsize] {\texttt{i2c\_tick}} (mst.north);
+    \draw[arr] (scan.east) -- ++(0.9,0) |- ($(mux.west)+(0,0.32)$);
+    \draw[arr] (lcd.east) -- ++(0.9,0) |- ($(mux.west)+(0,-0.32)$);
+    \draw[arr] (mux.east) -- node[above, font=\scriptsize] {\texttt{start, addr}} (mux.east -| mst.west);
+    \draw[arr] (lcd.east) -- ++(0.45,0) |- ($(mst.south west)+(0,0.28)$)
+      node[pos=0.74, below, font=\scriptsize] {\texttt{tx\_data}};
+    \draw[arr] (scan.south) -- (lcd.north);
+    \draw[arr] ($(mst.east)+(0,0.25)$) -- node[above, font=\scriptsize] {open-drain} ($(i2cpin.west)+(0,0.25)$);
+    \draw[arr] ($(i2cpin.west)+(0,-0.25)$) -- node[below, font=\scriptsize] {\texttt{sda\_in}} ($(mst.east)+(0,-0.25)$);
+    \node[font=\scriptsize] (seltxt) at (4.1, 1.9) {\texttt{scan\_done\_latched}};
+    \draw[arr] (seltxt.south) -- (mux.north);
+    \draw[arr] (lcd.south) -- (leds.north);
+    \draw[arr] ($(scan.west)+(-0.6,0)$) |- (ulog.west);
+    \draw[arr] (lcd.south east) -- ($(ulog.north west)+(0.45,0)$);
+    \draw[arr] (ulog.east) -- node[above, font=\scriptsize] {\texttt{tx\_data}} (utx.west);
+    \draw[arr] (utx.east) -- (upin.west);
+  \end{tikzpicture}
+  \caption{Sơ đồ khối kiến trúc tổng thể hệ thống \texttt{i2c\_master\_scanner\_top}.}
+  \label{fig:sys_arch}
+\end{figure}
+
+\section{Thiết kế khối chia xung \texttt{clock\_divider}}
+
+Thay vì tạo miền xung nhịp mới bằng flip-flop (dễ gây lệch pha clock và khó đóng timing), toàn bộ thanh ghi giữ nguyên trên miền \texttt{CLK100MHZ} và sử dụng \texttt{clock\_divider} phát xung cho phép \texttt{tick} rộng đúng 1 chu kỳ clock (10~ns). Với 4 pha/chu kỳ SCL, hệ số chia là:
+\begin{equation}
+  \text{DIV\_COUNT} = \frac{f_{\text{clk}}}{4 \times f_{\text{I2C}}} = \frac{100\,000\,000}{4 \times 100\,000} = 250
+\end{equation}
+Bộ đếm có độ rộng $\lceil \log_2(250) \rceil = 8$~bit. Khi bộ đếm đạt $249$, ngõ ra \texttt{tick} lên mức~1 trong một chu kỳ rồi đặt lại về~0.
+
+\section{Thiết kế khối \texttt{i2c\_master}}
+
+Khối \texttt{i2c\_master} tạo dạng sóng SCL/SDA đúng chuẩn I2C thông qua FSM 6 trạng thái kết hợp biến đếm pha 2-bit (\texttt{phase} từ 0 đến 3) cập nhật tại mỗi xung \texttt{tick} (Hình~\ref{fig:fsm_master}).
+
+\begin{figure}[!htbp]
+  \centering
+  \begin{tikzpicture}[node distance=1.75cm and 2.15cm, auto]
+    \node[fsmstate] (idle) {IDLE};
+    \node[fsmstate, right=of idle] (start) {START};
+    \node[fsmstate, right=of start] (send) {SEND\_BYTE};
+    \node[fsmstate, below=of send] (ackaddr) {ACK\_ADDR};
+    \node[fsmstate, below=of start] (ackdata) {ACK\_DATA};
+    \node[fsmstate, below=of idle] (stop) {STOP};
+
+    \draw[arr] (idle) -- node[above, font=\scriptsize] {\texttt{start=1}} (start);
+    \draw[arr] (start) -- node[above, font=\scriptsize] {\texttt{phase=2}} (send);
+    \draw[arr] ($(send.south)+(0.35,0)$) -- node[right, font=\scriptsize, align=left] {\texttt{bit=0}\\\texttt{ack\_rx=0}} ($(ackaddr.north)+(0.35,0)$);
+    \draw[arr] ($(ackaddr.north)+(-0.35,0)$) -- node[left, font=\scriptsize, align=right] {ACK \&\\\texttt{send\_data}} ($(send.south)+(-0.35,0)$);
+    \draw[arr] (send.south west) -- node[above, sloped, font=\scriptsize] {\texttt{bit=0, ack\_rx=1}} (ackdata.north east);
+    \draw[arr] (ackaddr) to[bend left=24] node[below, font=\scriptsize] {NACK hoặc \texttt{send\_data=0}} (stop);
+    \draw[arr] (ackdata) -- node[above, font=\scriptsize] {\texttt{phase=3}} (stop);
+    \draw[arr] (stop) -- node[left, font=\scriptsize] {\texttt{done=1}} (idle);
+  \end{tikzpicture}
+  \caption{Sơ đồ FSM 6 trạng thái của khối \texttt{i2c\_master}.}
+  \label{fig:fsm_master}
+\end{figure}
+
+Trong trạng thái \texttt{SEND\_BYTE}, pha 0 và 1 giữ SCL = 0 để cập nhật bit SDA mới (\texttt{\textasciitilde tx\_byte[bit\_index]}); pha 2 và 3 nhả SCL lên mức~1 và giữ ổn định SDA để Slave lấy mẫu. Tại \texttt{ACK\_ADDR} pha 3, Master đọc \texttt{sda\_in} và chốt \texttt{ack\_received <= \textasciitilde sda\_in}; nếu nhận ACK và \texttt{send\_data\_latched = 1}, khối tự động nạp \texttt{tx\_data\_latched} để gửi byte thứ hai, rồi kiểm tra \texttt{data\_ack\_received} tại \texttt{ACK\_DATA} trước khi phát điều kiện \texttt{STOP}.
+
+\noindent\begin{minipage}{\linewidth}
+\begin{lstlisting}[style=verilogstyle, caption={Đoạn mã xử lý ACK địa chỉ và chuyển tiếp byte dữ liệu trong \texttt{i2c\_master.v}.}]
+ACK_ADDR: begin
+    case (phase)
+        2'd0, 2'd1: begin scl_drive_low <= 1; sda_drive_low <= 0; phase <= phase + 1'b1; end
+        2'd2:       begin scl_drive_low <= 0; sda_drive_low <= 0; phase <= 2'd3; end
+        2'd3: begin
+            ack_received <= ~sda_in;
+            if (!sda_in && send_data_latched) begin
+                tx_byte   <= tx_data_latched;
+                bit_index <= 3'd7;
+                state     <= SEND_BYTE;
+            end else begin
+                state <= STOP;
+            end
+            phase <= 2'd0;
+        end
+    endcase
+end
+\end{lstlisting}
+\end{minipage}
+
+\section{Thiết kế khối \texttt{i2c\_scanner}}
+
+Khối \texttt{i2c\_scanner} quét toàn bộ 112 địa chỉ từ \texttt{FIRST\_ADDR = 7'h08} đến \texttt{LAST\_ADDR = 7'h77} bằng FSM 6 trạng thái (Hình~\ref{fig:fsm_scanner}) sử dụng cơ chế bắt tay bốn pha (\texttt{master\_start} $\leftrightarrow$ \texttt{master\_busy} / \texttt{master\_done}) để đồng bộ hoàn hảo với \texttt{i2c\_master}. Mỗi khi \texttt{master\_ack = 1}, khối lưu \texttt{found\_addr <= master\_addr}, phát xung \texttt{found\_valid <= 1'b1} (để \texttt{uart\_logger} đẩy vào FIFO) và tăng \texttt{device\_count}.
+
+\begin{figure}[!htbp]
+  \centering
+  \begin{tikzpicture}[node distance=1.45cm and 2.1cm, auto]
+    \node[fsmstate] (idle) {IDLE};
+    \node[fsmstate, right=of idle] (issue) {ISSUE};
+    \node[fsmstate, right=of issue] (wack) {WAIT\_ACK};
+    \node[fsmstate, below=of wack] (wdone) {WAIT\_DONE};
+    \node[fsmstate, left=of wdone] (next) {NEXT\_ADDR};
+    \node[fsmstate, left=of next] (fin) {FINISH};
+
+    \draw[arr] (idle) -- node[above, font=\scriptsize] {\texttt{start=1}} (issue);
+    \draw[arr] (issue) -- (wack);
+    \draw[arr] (wack) -- node[right, font=\scriptsize] {\texttt{master\_busy}} (wdone);
+    \draw[arr] (wdone) -- node[below, font=\scriptsize] {\texttt{master\_done}} (next);
+    \draw[arr] (next) -- node[right, font=\scriptsize] {\texttt{addr < 0x77}} (issue);
+    \draw[arr] (next) -- node[below, font=\scriptsize] {\texttt{addr == 0x77}} (fin);
+    \draw[arr] (fin) -- node[left, font=\scriptsize] {\texttt{done=1}} (idle);
+  \end{tikzpicture}
+  \caption{Sơ đồ FSM 6 trạng thái của khối \texttt{i2c\_scanner}.}
+  \label{fig:fsm_scanner}
+\end{figure}
+
+\section{Thiết kế khối điều khiển LCD \texttt{lcd1602\_i2c}}
+
+Để khắc phục triệt để lỗi gán cứng sai địa chỉ giữa PCF8574T (\texttt{0x27}) và PCF8574AT (\texttt{0x3F}), module \texttt{lcd1602\_i2c} được bổ sung tham số \texttt{USE\_FOUND\_ADDR} (mặc định bằng 1):
+
+\begin{lstlisting}[style=verilogstyle, caption={Cơ chế tự động sử dụng địa chỉ quét được trong \texttt{lcd1602\_i2c.v}.}]
+assign master_addr =
+    (USE_FOUND_ADDR && (device_count != 7'd0))
+    ? last_found_addr
+    : PCF8574_ADDR;
+\end{lstlisting}
+
+Nhờ biểu thức trên, khi \texttt{device\_count != 0}, LCD tự động dùng đúng địa chỉ \texttt{found\_addr} vừa quét được trên bus; khi chạy testbench đơn vị độc lập (\texttt{tb\_lcd1602\_i2c.v}), đặt \texttt{USE\_FOUND\_ADDR = 0} để kiểm thử với địa chỉ cố định \texttt{7'h27} và \texttt{last\_found\_addr = 7'h50}.
+
+Bảng thao tác của \texttt{lcd1602\_i2c} gồm 36 mục (chỉ số \texttt{0..35}):
+\begin{itemize}
+  \item \textbf{Chỉ số 0--3 (4 thao tác đơn nibble, 8 giao dịch I2C):} Gửi \texttt{0x03} ba lần và \texttt{0x02} một lần đưa HD44780 vào chế độ 4-bit (trễ 5~ms sau lệnh 0 và $200\,\mu\text{s}$ sau lệnh 1, 2, 3).
+  \item \textbf{Chỉ số 4--8 (5 lệnh cấu hình, 20 giao dịch I2C):} \texttt{0x28} (4-bit, 2 dòng), \texttt{0x0C} (bật hiển thị), \texttt{0x06} (tự tăng con trỏ), \texttt{0x01} (xóa màn hình, trễ 2~ms) và \texttt{0x80} (đầu dòng 1).
+  \item \textbf{Chỉ số 9--21 (13 ký tự dòng 1, 52 giao dịch I2C):} Xuất chuỗi ``\texttt{I2C SCAN DONE}''.
+  \item \textbf{Chỉ số 22--35 (1 lệnh + 13 ký tự dòng 2, 56 giao dịch I2C):} Đặt con trỏ dòng 2 (\texttt{0xC0}) và xuất ``\texttt{N=xxx LAST=xx}''.
+\end{itemize}
+Tổng số giao dịch ghi PCF8574 qua I2C đúng bằng:
+\begin{equation}
+  N_{\text{I2C}} = (4 \times 2) + (32 \times 4) = 8 + 128 = 136 \text{ giao dịch}
+\end{equation}
+
+Sơ đồ FSM 7 trạng thái của \texttt{lcd1602\_i2c} (Hình~\ref{fig:fsm_lcd}) bổ sung các ngõ ra chẩn đoán \texttt{lcd\_done}, \texttt{lcd\_error}, \texttt{lcd\_err\_index}, \texttt{lcd\_err\_addr\_ack} và \texttt{lcd\_err\_data\_ack} để \texttt{uart\_logger} gửi chính xác trạng thái LCD lên máy tính.
+
+\begin{figure}[!htbp]
+  \centering
+  \begin{tikzpicture}[node distance=1.05cm and 1.25cm, auto]
+    \node[fsmstate, minimum width=2.45cm] (ws) {ST\_WAIT\_SCAN};
+    \node[fsmstate, right=of ws] (dl) {ST\_DELAY};
+    \node[fsmstate, right=of dl] (pr) {ST\_PREPARE};
+    \node[fsmstate, below=of pr, minimum width=2.55cm] (wa) {ST\_WAIT\_ACCEPT};
+    \node[fsmstate, left=of wa] (wd) {ST\_WAIT\_DONE};
+    \node[fsmstate, below=of wd, fill=green!14] (dn) {ST\_DONE};
+    \node[fsmerr, left=of dn] (er) {ST\_ERROR};
+
+    \draw[arr] (ws) -- node[above, font=\scriptsize] {\texttt{scan\_done}} (dl);
+    \draw[arr] (dl) -- node[above, font=\scriptsize] {hết trễ} (pr);
+    \draw[arr] (pr) -- (wa);
+    \draw[arr] (wa) -- node[above, font=\scriptsize] {\texttt{busy=1}} (wd);
+    \draw[arr] (wd.north east) -- node[above, sloped, font=\scriptsize] {còn bước} (pr.south west);
+    \draw[arr] (wd.north west) -- node[below, sloped, font=\scriptsize] {cần trễ} (dl.south east);
+    \draw[arr] (wd) -- node[right, font=\scriptsize] {\texttt{idx=35}} (dn);
+    \draw[arr] (wd.south west) -- node[left, font=\scriptsize] {NACK} (er.north);
+  \end{tikzpicture}
+  \caption{Sơ đồ FSM 7 trạng thái của khối \texttt{lcd1602\_i2c}.}
+  \label{fig:fsm_lcd}
+\end{figure}
+
+\section{Thiết kế khối log UART (\texttt{uart\_logger} và \texttt{uart\_tx})}
+
+Ở tốc độ I2C 100~kHz, mỗi địa chỉ quét chỉ tốn khoảng $107,5\,\mu\text{s}$, trong khi chuỗi UART ``\texttt{FOUND: 0xXX\textbackslash r\textbackslash n}'' (13 byte ở 115200~baud) cần $1,13\,\text{ms}$ để truyền hết. Do đó \texttt{uart\_logger} tích hợp:
+\begin{itemize}
+  \item \textbf{FIFO vòng 16 phần tử $\times$ 7~bit} (ánh xạ thành Distributed RAM trên Artix-7, không tốn BRAM) lưu trữ an toàn mọi địa chỉ khi \texttt{found\_valid = 1}.
+  \item \textbf{Thứ tự ưu tiên bản tin:} \texttt{I2C SCAN START} $\rightarrow$ tất cả các dòng \texttt{FOUND: 0xXX} $\rightarrow$ \texttt{DONE N=XXX LAST=XX} $\rightarrow$ \texttt{LCD OK} hoặc \texttt{LCD ERR XX A/D} (\texttt{A} = Address NACK, \texttt{D} = Data NACK).
+  \item \textbf{Cơ chế lặp trạng thái định kỳ mỗi 2 giây} (bộ đếm 28-bit \texttt{rep\_cnt} đếm đến \texttt{200\_000\_000} chu kỳ sau khi \texttt{scan\_done\_seen = 1}): tự động gửi lại \texttt{DONE N=XXX LAST=XX} kèm \texttt{LCD OK/ERR} mà \textit{không reset lại LCD}, giúp người dùng mở cổng COM ở bất kỳ thời điểm nào cũng thấy trạng thái ngay lập tức.
+\end{itemize}
+
+\noindent\begin{minipage}{\linewidth}
+\begin{lstlisting}[style=verilogstyle, caption={Đoạn mã bộ đếm lặp trạng thái mỗi 2 giây trong \texttt{uart\_logger.v}.}]
+localparam integer REPEAT_CYCLES = CLK_FREQ_HZ * REPEAT_SEC;
+...
+if (scan_done) begin
+    ev_done            <= 1'b1;
+    scan_done_seen     <= 1'b1;
+    rep_cnt            <= 28'd0;
+    done_count_latched <= device_count;
+    done_last_latched  <= found_addr;
+end else if (scan_done_seen) begin
+    if (rep_cnt == REPEAT_CYCLES - 1) begin
+        rep_cnt <= 28'd0;
+        ev_done <= 1'b1;
+        if (lcd_done_seen)     ev_lcd_ok  <= 1'b1;
+        else if (lcd_err_seen) ev_lcd_err <= 1'b1;
+    end else begin
+        rep_cnt <= rep_cnt + 1'b1;
+    end
+end
+\end{lstlisting}
+\end{minipage}
+
+\section{Thiết kế Top-level và ràng buộc phần cứng XDC}
+
+Module đỉnh \texttt{i2c\_master\_scanner\_top} tạo xung \texttt{start\_scan} một chu kỳ sau khi nhả reset, dùng \texttt{scan\_done\_latched} điều khiển MUX chọn nguồn vào \texttt{i2c\_master}, và xuất 4 đèn LED đúng theo thứ tự trên kit Arty A7-35T (\texttt{LD4=scan\_busy}, \texttt{LD5=scan\_done\_latched}, \texttt{LD6=device\_count[0]}, \texttt{LD7=device\_count[1]}). Bảng~\ref{tab:pinout} liệt kê đầy đủ cấu hình chân trong \texttt{i2c.xdc}.
+
+\begin{table}[!htbp]
+  \centering
+  \caption{Bảng gán chân vật lý FPGA trên bo mạch Digilent Arty A7-35T (\texttt{i2c.xdc}).}
+  \label{tab:pinout}
+  \begin{tabular}{|l|c|c|c|l|}
+    \hline
+    \textbf{Tên cổng} & \textbf{Chân} & \textbf{Hướng} & \textbf{Chuẩn I/O} & \textbf{Thuộc tính / Chức năng} \\ \hline
+    \texttt{CLK100MHZ} & \texttt{E3} & Input & \texttt{LVCMOS33} & \texttt{create\_clock} 10,00~ns (100~MHz) \\ \hline
+    \texttt{reset\_btn} & \texttt{D9} & Input & \texttt{LVCMOS33} & Nút nhấn \texttt{BTN0} (tích cực mức cao) \\ \hline
+    \texttt{led[0]} & \texttt{H5} & Output & \texttt{LVCMOS33} & \texttt{LD4} -- \texttt{scan\_busy} \\ \hline
+    \texttt{led[1]} & \texttt{J5} & Output & \texttt{LVCMOS33} & \texttt{LD5} -- \texttt{scan\_done\_latched} \\ \hline
+    \texttt{led[2]} & \texttt{T9} & Output & \texttt{LVCMOS33} & \texttt{LD6} -- \texttt{device\_count[0]} \\ \hline
+    \texttt{led[3]} & \texttt{T10} & Output & \texttt{LVCMOS33} & \texttt{LD7} -- \texttt{device\_count[1]} \\ \hline
+    \texttt{i2c\_scl} & \texttt{G13} & Bidir & \texttt{LVCMOS33} & Pmod JA1 -- \texttt{PULLUP true} \\ \hline
+    \texttt{i2c\_sda} & \texttt{B11} & Bidir & \texttt{LVCMOS33} & Pmod JA2 -- \texttt{PULLUP true} \\ \hline
+    \texttt{uart\_tx} & \texttt{D10} & Output & \texttt{LVCMOS33} & USB-UART TX (FPGA $\rightarrow$ PC, 115200 8N1) \\ \hline
+  \end{tabular}
+\end{table}
+
+% ============================================================
+% CHƯƠNG 4. MÔ PHỎNG, KIỂM CHỨNG VÀ GỠ LỖI PHẦN CỨNG
+% ============================================================
+\chapter{MÔ PHỎNG, KIỂM CHỨNG VÀ GỠ LỖI PHẦN CỨNG}
+
+\section{Môi trường mô phỏng Vivado XSim}
+
+Toàn bộ thiết kế RTL được mô phỏng và kiểm chứng trên \textbf{AMD/Xilinx Vivado 2022.2} tích hợp bộ mô phỏng \textbf{XSim}. Để rút ngắn thời gian mô phỏng các bộ đếm trễ hàng mili-giây (20~ms, 5~ms, 2~ms) mà vẫn giữ nguyên hành vi FSM và số lượng giao dịch I2C, testbench \texttt{tb\_lcd1602\_i2c.v} ghi đè tham số \texttt{CLK\_FREQ\_HZ = 100\_000}, đặt \texttt{PCF8574\_ADDR = 7'h27}, \texttt{USE\_FOUND\_ADDR = 0} và giả lập một I2C Master trả về ACK đầy đủ.
+
+\section{Kết quả kiểm thử khối điều khiển LCD (\texttt{tb\_lcd1602\_i2c.v})}
+
+Với kích thích đầu vào \texttt{device\_count = 7'd3} và \texttt{last\_found\_addr = 7'h50}, kết quả console thực tế từ Vivado XSim thu được như sau:
+
+\begin{lstlisting}[style=termstyle, caption={Kết quả console thực tế từ mô phỏng \texttt{tb\_lcd1602\_i2c} trên Vivado XSim.}]
+I2C WRITE: ADDR=27 DATA=3c
+I2C WRITE: ADDR=27 DATA=38
+I2C WRITE: ADDR=27 DATA=3c
+I2C WRITE: ADDR=27 DATA=38
+I2C WRITE: ADDR=27 DATA=3c
+I2C WRITE: ADDR=27 DATA=59
+I2C WRITE: ADDR=27 DATA=3d
+I2C WRITE: ADDR=27 DATA=39
+I2C WRITE: ADDR=27 DATA=0d
+I2C WRITE: ADDR=27 DATA=09
+--------------------------------
+TOTAL I2C WRITES = 136
+LCD TEST PASSED
+\end{lstlisting}
+
+Bảng~\ref{tab:lcd_decode} giải mã chi tiết từng byte theo cấu trúc \texttt{\{D7..D4, BL, E, RW, RS\}}. Hai ký tự cuối cùng khớp chính xác chuỗi thập lục phân ``\texttt{50}'' của \texttt{last\_found\_addr = 7'h50}, tổng số lần ghi đúng bằng \textbf{136/136}.
+
+\begin{table}[!htbp]
+  \centering
+  \caption{Giải mã các byte giao dịch I2C tiêu biểu từ log mô phỏng \texttt{tb\_lcd1602\_i2c}.}
+  \label{tab:lcd_decode}
+  \begin{tabular}{|c|c|c|c|c|c|l|}
+    \hline
+    \textbf{Byte Hex} & \textbf{D7..D4} & \textbf{BL} & \textbf{E} & \textbf{RW} & \textbf{RS} & \textbf{Ý nghĩa thao tác LCD} \\ \hline
+    \texttt{0x3C} & \texttt{0011} & 1 & 1 & 0 & 0 & Lệnh init \texttt{0x03}, bật xung \texttt{E=1} \\ \hline
+    \texttt{0x38} & \texttt{0011} & 1 & 0 & 0 & 0 & Lệnh init \texttt{0x03}, sườn xuống \texttt{E=0} \\ \hline
+    \texttt{0x59} & \texttt{0101} & 1 & 0 & 0 & 1 & Nibble thấp của \texttt{'5'} (\texttt{0x35}), \texttt{E=0} \\ \hline
+    \texttt{0x3D} & \texttt{0011} & 1 & 1 & 0 & 1 & Nibble cao của \texttt{'0'} (\texttt{0x30}), \texttt{E=1} \\ \hline
+    \texttt{0x39} & \texttt{0011} & 1 & 0 & 0 & 1 & Nibble cao của \texttt{'0'} (\texttt{0x30}), \texttt{E=0} \\ \hline
+    \texttt{0x0D} & \texttt{0000} & 1 & 1 & 0 & 1 & Nibble thấp của \texttt{'0'} (\texttt{0x30}), \texttt{E=1} \\ \hline
+    \texttt{0x09} & \texttt{0000} & 1 & 0 & 0 & 1 & Nibble thấp của \texttt{'0'} (\texttt{0x30}), \texttt{E=0} \\ \hline
+  \end{tabular}
+\end{table}
+
+\section{Minh họa dạng sóng giao dịch I2C}
+
+Hình~\ref{fig:i2c_waveform} minh họa dạng sóng logic trên cặp đường dây \texttt{SCL} và \texttt{SDA} cho giao dịch ghi I2C đầu tiên tới module LCD1602 (\texttt{ADDR=0x27}, byte truyền \texttt{0x4E}, dữ liệu \texttt{0x3C}). Điều kiện \texttt{START}, 8 bit địa chỉ/R/W, bit \texttt{ACK} kéo thấp ở xung nhịp thứ 9, byte dữ liệu, bit \texttt{ACK} thứ hai và điều kiện \texttt{STOP} đều tuân thủ nghiêm ngặt đặc tả NXP UM10204.
+
+\begin{figure}[!htbp]
+  \centering
+  \begin{tikzpicture}[xscale=0.43, yscale=0.68]
+    \node[left, font=\footnotesize\bfseries] at (-0.2, 2.35) {SCL};
+    \node[left, font=\footnotesize\bfseries] at (-0.2, 0.75) {SDA};
+
+    \draw[thick, blue!75!black] (0,2.7) -- (2.2,2.7) -- (2.2,2.0) -- (3.0,2.0);
+    \draw[thick, red!75!black]  (0,1.1) -- (1.2,1.1) -- (1.2,0.4) -- (3.0,0.4);
+    \node[font=\tiny\bfseries] at (1.2, 3.2) {S};
+
+    \foreach \i/\b in {0/0, 1/1, 2/0, 3/0, 4/1, 5/1, 6/1, 7/0, 8/0}{
+      \pgfmathsetmacro{\x}{3.0 + \i*1.6}
+      \draw[thick, blue!75!black]
+        (\x, 2.0) -- (\x+0.8, 2.0) -- (\x+0.8, 2.7) -- (\x+1.6, 2.7) -- (\x+1.6, 2.0);
+      \pgfmathsetmacro{\y}{0.4 + \b*0.7}
+      \draw[thick, red!75!black] (\x, 0.4) -- (\x, \y) -- (\x+1.55, \y);
+      \ifnum\i<8
+        \node[font=\tiny] at (\x+0.8, 3.2) {\b};
+      \else
+        \node[font=\tiny\bfseries, green!50!black] at (\x+0.8, 3.2) {ACK};
+      \fi
+    }
+
+    \draw[thick, blue!75!black] (17.4,2.0) -- (18.2,2.0) -- (18.2,2.7) -- (19.0,2.7) -- (19.0,2.0);
+    \draw[thick, red!75!black]  (17.4,0.4) -- (19.0,0.4);
+    \draw[dashed, gray] (17.4,0.1) -- (17.4,3.55);
+    \node[font=\tiny] at (18.2, 3.2) {D7};
+
+    \foreach \i/\b in {0/0, 1/1, 2/1, 3/0, 4/0}{
+      \pgfmathsetmacro{\x}{19.0 + \i*1.6}
+      \draw[thick, blue!75!black]
+        (\x, 2.0) -- (\x+0.8, 2.0) -- (\x+0.8, 2.7) -- (\x+1.6, 2.7) -- (\x+1.6, 2.0);
+      \pgfmathsetmacro{\y}{0.4 + \b*0.7}
+      \draw[thick, red!75!black] (\x, 0.4) -- (\x, \y) -- (\x+1.55, \y);
+      \ifnum\i<4
+        \node[font=\tiny] at (\x+0.8, 3.2) {\b};
+      \else
+        \node[font=\tiny\bfseries, green!50!black] at (\x+0.8, 3.2) {ACK};
+      \fi
+    }
+
+    \draw[thick, blue!75!black] (27.0,2.0) -- (27.8,2.0) -- (27.8,2.7) -- (30.0,2.7);
+    \draw[thick, red!75!black]  (27.0,0.4) -- (28.7,0.4) -- (28.7,1.1) -- (30.0,1.1);
+    \node[font=\tiny\bfseries] at (28.7, 3.2) {P};
+
+    \node[font=\scriptsize\bfseries, blue!75!black] at (9.4, -0.3) {Byte địa chỉ: \texttt{0x27<<1 | 0 = 0x4E}};
+    \node[font=\scriptsize\bfseries, red!65!black]  at (22.2, -0.3) {Byte dữ liệu: \texttt{0x3C} (rút gọn)};
+  \end{tikzpicture}
+  \caption{Giản đồ dạng sóng giao dịch ghi I2C đầu tiên tới LCD1602 (\texttt{ADDR=0x27}, \texttt{DATA=0x3C}).}
+  \label{fig:i2c_waveform}
+\end{figure}
+
+\section{Quá trình gỡ lỗi và khắc phục các sự cố phần cứng thực tế}
+
+Trong quá trình triển khai thực tế lên bo mạch Digilent Arty A7-35T, toàn bộ 6 vấn đề từ ràng buộc XDC, địa chỉ thiết bị, nạp nhầm bitstream tới đấu dây Pmod JA đã được xác định nguyên nhân gốc rễ và xử lý dứt điểm như tổng hợp ở Bảng~\ref{tab:hw_debug}.
+
+\begin{table}[!htbp]
+  \centering
+  \caption{Tổng hợp các lỗi thực tế đã phát hiện và khắc phục trong quá trình triển khai.}
+  \label{tab:hw_debug}
+  \begin{tabular}{|c|p{3.6cm}|p{4.7cm}|p{4.9cm}|}
+    \hline
+    \textbf{STT} & \textbf{Hiện tượng} & \textbf{Nguyên nhân gốc rễ} & \textbf{Giải pháp đã thực hiện} \\ \hline
+    1 & 9 Critical Warning \texttt{No ports matched}; bus I2C không có pull-up nội & Khối đầu \texttt{i2c.xdc} dùng tên cổng cũ (\texttt{*\_0}), khối dưới thiếu \texttt{PULLUP true} và \texttt{create\_clock} & Xóa dòng \texttt{*\_0}, thêm \texttt{create\_clock} 100~MHz và \texttt{PULLUP true} cho \texttt{G13}, \texttt{B11} \\ \hline
+    2 & Đèn \texttt{LD} sáng nhưng hiểu nhầm là có thiết bị ACK & Thứ tự chân \texttt{led[3:0]} trong \texttt{i2c.xdc} bị đảo ngược so với \texttt{LD4..LD7} & Chuẩn hóa lại \texttt{H5=LD4}, \texttt{J5=LD5}, \texttt{T9=LD6}, \texttt{T10=LD7} \\ \hline
+    3 & Đã quét thấy thiết bị nhưng LCD vẫn không hiện & Địa chỉ PCF8574 gán cứng \texttt{7'h3F} trong khi module thực tế là \texttt{7'h27} & Thêm \texttt{USE\_FOUND\_ADDR=1} để LCD tự dùng thẳng \texttt{found\_addr} \\ \hline
+    4 & Terminal trống khi mở COM8 sau khi nạp mạch & Code UART ban đầu chỉ gửi 1 lần trong $\sim$6~ms ngay sau reset & Bổ sung bộ đếm tự động lặp trạng thái mỗi 2 giây trong \texttt{uart\_logger.v} \\ \hline
+    5 & Sửa code, gen bitstream lại nhưng phần cứng không đổi & Vivado Hardware Manager trỏ nhầm bitstream cũ \texttt{design\_1\_wrapper.bit} & Kiểm tra \texttt{vivado.log}, \texttt{hw.xml} và nạp đúng {\scriptsize\texttt{i2c\_master\_scanner\_top.bit}} \\ \hline
+    6 & Log UART báo \texttt{DONE N=000}, \texttt{LCD ERR 00 A} & Kết nối dây SCL/SDA/GND trên Pmod JA chưa đúng chân & Hiệu chỉnh đúng dây JA1 (\texttt{G13}), JA2 (\texttt{B11}) và GND chung $\rightarrow$ \texttt{LCD OK} \\ \hline
+  \end{tabular}
+\end{table}
+
+% ============================================================
+% CHƯƠNG 5. TRIỂN KHAI FPGA VÀ ĐÁNH GIÁ KẾT QUẢ
+% ============================================================
+\chapter{TRIỂN KHAI FPGA VÀ ĐÁNH GIÁ KẾT QUẢ}
+
+\section{Quy trình tổng hợp, triển khai, kiểm tra DRC và tạo Bitstream}
+
+Thiết kế hoàn chỉnh (tích hợp \texttt{USE\_FOUND\_ADDR=1}, \texttt{uart\_logger} lặp định kỳ 2 giây, \texttt{uart\_tx} 115200~8N1 và \texttt{i2c.xdc} chuẩn) được tổng hợp và triển khai bằng \textbf{Vivado v2022.2} cho chip \textbf{xc7a35ticsg324-1L} (Digilent Arty A7-35T). Toàn bộ luồng từ tổng hợp tới tạo Bitstream (\texttt{i2c\_master\_scanner\_top.bit}) hoàn thành với \textbf{0 lỗi}, \textbf{0 Critical Warning} và \textbf{0 failed routes}.
+
+Kiểm tra DRC sau định tuyến chỉ còn 2 cảnh báo mức \textit{Warning} không ảnh hưởng tới hoạt động mạch:
+\begin{itemize}
+  \item \textbf{CFGBVS-1 (Warning):} Chưa khai báo thuộc tính \texttt{CFGBVS} và \texttt{CONFIG\_VOLTAGE} trong tệp XDC (cảnh báo mặc định trên dòng Artix-7).
+  \item \textbf{RPBF-3 (Warning):} Cổng \texttt{i2c\_scl} khai báo \texttt{inout} (\texttt{OBUFT}) nhưng hiện chưa đọc ngược vào logic nội bộ vì chưa dùng tính năng \textit{clock stretching}.
+\end{itemize}
+
+\section{Đánh giá mức sử dụng tài nguyên phần cứng}
+
+Số liệu trích xuất trực tiếp từ báo cáo \texttt{i2c\_master\_scanner\_top\_utilization\_placed.rpt} của bản triển khai cuối cùng được trình bày trong Bảng~\ref{tab:util} và trực quan hóa trên Hình~\ref{fig:util_chart}.
+
+\begin{table}[!htbp]
+  \centering
+  \caption{Tổng hợp mức sử dụng tài nguyên trên FPGA Artix-7 \texttt{xc7a35ticsg324-1L}.}
+  \label{tab:util}
+  \begin{tabular}{|l|r|r|r|}
+    \hline
+    \textbf{Loại tài nguyên} & \textbf{Đã dùng} & \textbf{Khả dụng} & \textbf{Tỷ lệ (\%)} \\ \hline
+    Slice LUTs (tổng) & 364 & 20\,800 & 1,75\% \\ \hline
+    \quad -- LUT as Logic & 358 & 20\,800 & 1,72\% \\ \hline
+    \quad -- LUT as Distributed RAM (FIFO UART) & 6 & 9\,600 & 0,06\% \\ \hline
+    Slice Registers (Flip-Flop) & 262 & 41\,600 & 0,63\% \\ \hline
+    Slices (90 SLICEL + 42 SLICEM) & 132 & 8\,150 & 1,62\% \\ \hline
+    CARRY4 & 24 & 8\,150 & 0,29\% \\ \hline
+    MUXF7 & 2 & 16\,300 & 0,01\% \\ \hline
+    Block RAM Tile (BRAM) & 0 & 50 & 0,00\% \\ \hline
+    DSP48E1 & 0 & 90 & 0,00\% \\ \hline
+    Bonded IOB (chân I/O vật lý) & 9 & 210 & 4,29\% \\ \hline
+    BUFGCTRL (bộ đệm xung nhịp) & 1 & 32 & 3,13\% \\ \hline
+  \end{tabular}
+\end{table}
+
+\begin{figure}[!htbp]
+  \centering
+  \begin{tikzpicture}
+    \begin{axis}[
+      ybar,
+      width=14.2cm,
+      height=5.8cm,
+      bar width=16pt,
+      ylabel={Tỷ lệ sử dụng (\%)},
+      ymin=0, ymax=5.2,
+      symbolic x coords={LUTs, FFs, Slices, CARRY4, LUTRAM, IOB, BUFG, DSP, BRAM},
+      xtick=data,
+      x tick label style={rotate=20, anchor=east, font=\footnotesize},
+      nodes near coords,
+      every node near coord/.append style={font=\scriptsize, /pgf/number format/fixed, /pgf/number format/precision=2},
+      scaled y ticks=false,
+      ymajorgrids=true,
+      grid style=dashed,
+      enlarge x limits=0.08,
+      tick label style={font=\footnotesize}
+    ]
+      \addplot[fill=blue!55!cyan!75, draw=black!75] coordinates {
+        (LUTs, 1.75) (FFs, 0.63) (Slices, 1.62) (CARRY4, 0.29)
+        (LUTRAM, 0.06) (IOB, 4.29) (BUFG, 3.13) (DSP, 0.00) (BRAM, 0.00)
+      };
+    \end{axis}
+  \end{tikzpicture}
+  \caption{Biểu đồ tỷ lệ sử dụng tài nguyên phần cứng trên FPGA \texttt{xc7a35ticsg324-1L}.}
+  \label{fig:util_chart}
+\end{figure}
+
+Toàn bộ hệ thống (I2C Master, Scanner, LCD1602 controller và UART Logger kèm FIFO 16 địa chỉ + bộ đếm lặp 2 giây) chỉ tiêu thụ \textbf{1,75\% LUT} và \textbf{0,63\% Flip-Flop}, không sử dụng bất kỳ BRAM hay DSP nào.
+
+\section{Phân tích và đánh giá Timing}
+
+Kết quả phân tích thời gian tĩnh sau định tuyến tại ràng buộc \texttt{sys\_clk\_pin} 100~MHz (chu kỳ 10,000~ns) từ tệp \texttt{i2c\_master\_scanner\_top\_timing\_summary\_routed.rpt} được tổng hợp tại Bảng~\ref{tab:timing}.
+
+\begin{table}[!htbp]
+  \centering
+  \caption{Kết quả phân tích timing sau triển khai tại xung nhịp 100~MHz.}
+  \label{tab:timing}
+  \begin{tabular}{|l|r|l|}
+    \hline
+    \textbf{Chỉ tiêu} & \textbf{Giá trị} & \textbf{Số điểm vi phạm} \\ \hline
+    WNS (Worst Negative Slack -- Setup) & $+2,731\,\text{ns}$ & 0 \\ \hline
+    TNS (Total Negative Slack) & $0,000\,\text{ns}$ & 0 / 551 \\ \hline
+    WHS (Worst Hold Slack -- Hold) & $+0,060\,\text{ns}$ & 0 \\ \hline
+    THS (Total Hold Slack) & $0,000\,\text{ns}$ & 0 / 551 \\ \hline
+    WPWS (Worst Pulse Width Slack) & $+3,750\,\text{ns}$ & 0 \\ \hline
+    TPWS (Total Pulse Width Slack) & $0,000\,\text{ns}$ & 0 / 273 \\ \hline
+  \end{tabular}
+\end{table}
+
+Đường truyền tới hạn (\textit{critical path}) nằm trong bộ so sánh bộ đếm trễ 32-bit của khối \texttt{lcd1602\_i2c}, từ thanh ghi\\
+\centerline{\texttt{u\_lcd1602\_i2c/delay\_target\_reg[20]/C} $\rightarrow$ \texttt{u\_lcd1602\_i2c/FSM\_sequential\_state\_reg[0]/D}}
+\noindent đi qua 11 tầng logic (\texttt{CARRY4}=7, \texttt{LUT1}=1, \texttt{LUT4}=1, \texttt{LUT6}=2), có tổng độ trễ dữ liệu \textbf{7,279~ns} (logic 3,944~ns -- 54,18\%, định tuyến 3,335~ns -- 45,82\%). Từ giá trị WNS dương $+2,731\,\text{ns}$, chu kỳ tới hạn và tần số cực đại ước tính là:
+\begin{align}
+  T_{\text{critical}} &= 10,000 - 2,731 = 7,269\,\text{ns} \\
+  F_{\max} &\approx \frac{1}{7,269\,\text{ns}} \approx 137,57\,\text{MHz}
+\end{align}
+
+\section{Phân tích công suất tiêu thụ}
+
+Báo cáo \texttt{i2c\_master\_scanner\_top\_power\_routed.rpt} ở nhiệt độ môi trường $25,0\,^{\circ}\text{C}$ cho kết quả tổng hợp ở Bảng~\ref{tab:power} và Hình~\ref{fig:power_chart}. Nhiệt độ mối nối ước tính đạt $25,3\,^{\circ}\text{C}$ (giới hạn môi trường tối đa $99,7\,^{\circ}\text{C}$).
+
+\begin{table}[!htbp]
+  \centering
+  \caption{Kết quả ước tính công suất tiêu thụ trên FPGA \texttt{xc7a35ticsg324-1L}.}
+  \label{tab:power}
+  \begin{tabular}{|l|r|r|}
+    \hline
+    \textbf{Thành phần} & \textbf{Công suất (W)} & \textbf{Tỷ lệ (\%)} \\ \hline
+    Công suất tĩnh (Device Static) & 0,062 & 95,4\% \\ \hline
+    Công suất động (Dynamic) & 0,004 & 6,2\%* \\ \hline
+    \quad -- Mạng xung nhịp (Clocks) & 0,002 & -- \\ \hline
+    \quad -- Slice Logic, Signals và I/O & $<$ 0,001 mỗi phần & -- \\ \hline
+    \textbf{Tổng công suất trên chip (Total On-Chip)} & \textbf{0,065} & \textbf{100\%} \\ \hline
+  \end{tabular}
+  \par\vspace{3pt}
+  {\footnotesize\textit{*Ghi chú: Giá trị từng thành phần được Vivado làm tròn đến 3 chữ số thập phân.}}
+\end{table}
+
+\begin{figure}[!htbp]
+  \centering
+  \begin{tikzpicture}
+    \begin{axis}[
+      xbar,
+      width=12.8cm,
+      height=3.6cm,
+      bar width=14pt,
+      xlabel={Công suất ước tính (W)},
+      xmin=0, xmax=0.078,
+      symbolic y coords={Dynamic, Static, Total},
+      ytick=data,
+      scaled x ticks=false,
+      x tick label style={/pgf/number format/fixed, /pgf/number format/precision=3, font=\footnotesize},
+      nodes near coords,
+      every node near coord/.append style={font=\footnotesize, /pgf/number format/fixed, /pgf/number format/precision=3},
+      xmajorgrids=true,
+      grid style=dashed,
+      tick label style={font=\footnotesize}
+    ]
+      \addplot[fill=teal!65, draw=black!75] coordinates {
+        (0.004,Dynamic) (0.062,Static) (0.065,Total)
+      };
+    \end{axis}
+  \end{tikzpicture}
+  \caption{Biểu đồ so sánh công suất tĩnh, công suất động và tổng công suất ước tính trên FPGA.}
+  \label{fig:power_chart}
+\end{figure}
+
+\section{Kết quả kiểm chứng thực tế trên phần cứng Arty A7-35T}
+
+Sau khi nạp đúng tệp \texttt{i2c\_master\_scanner\_top.bit} và kết nối đúng Pmod JA1 (\texttt{G13} -- SCL), JA2 (\texttt{B11} -- SDA) và \texttt{GND} chung với module LCD1602 I2C, hệ thống đã hoạt động ổn định và chính xác trên cả terminal UART lẫn màn hình LCD1602.
+
+\begin{figure}[!htbp]
+  \centering
+  \includegraphics[width=0.90\textwidth]{hercules_uart_ok.png}
+  \caption{Log thực tế trên Hercules (\texttt{COM8}, 115200~8N1): phát hiện 1 thiết bị tại \texttt{0x27} và \texttt{LCD OK}.}
+  \label{fig:hw_uart}
+\end{figure}
+
+Như thể hiện trên Hình~\ref{fig:hw_uart}, phần mềm Hercules kết nối vào cổng \texttt{COM8} (chip FTDI FT2232HQ của Arty A7-35T) nhận đều đặn bản tin \texttt{DONE N=001 LAST=27} kèm \texttt{LCD OK} mỗi 2 giây với không một ký tự lỗi.
+
+\begin{figure}[!htbp]
+  \centering
+  \includegraphics[width=0.82\textwidth]{hardware_lcd_ok.jpg}
+  \caption{Kết quả thực tế trên kit Digilent Arty A7-35T: LED \texttt{LD5}, \texttt{LD6} sáng và LCD1602 hiển thị rõ nét \texttt{I2C SCAN DONE / N=001 LAST=27}.}
+  \label{fig:hw_lcd}
+\end{figure}
+
+Trên Hình~\ref{fig:hw_lcd}, hai đèn LED xanh \textbf{\texttt{LD5} (\texttt{J5}, \texttt{scan\_done\_latched})} và \textbf{\texttt{LD6} (\texttt{T9}, \texttt{device\_count[0]})} cùng sáng xác nhận đã quét xong và tìm thấy 1 thiết bị I2C. Màn hình LCD1602 hiển thị rõ ràng hai dòng:
+\begin{itemize}
+  \item \textbf{Dòng 1:} \texttt{I2C SCAN DONE}
+  \item \textbf{Dòng 2:} \texttt{N=001 LAST=27}
+\end{itemize}
+Khớp hoàn toàn 100\% giữa trạng thái LED, nội dung hiển thị trên LCD1602 và dữ liệu log UART gửi về máy tính.
+
+\section{Đánh giá tổng thể thiết kế}
+
+\subsection{Mức độ đáp ứng các yêu cầu thiết kế}
+
+Bảng~\ref{tab:req_eval} tổng kết mức độ hoàn thành của thiết kế so với các mục tiêu ở Chương~1.
+
+\begin{table}[!htbp]
+  \centering
+  \caption{Đánh giá mức độ đáp ứng các yêu cầu thiết kế.}
+  \label{tab:req_eval}
+  \begin{tabular}{|p{4.3cm}|p{6.8cm}|c|}
+    \hline
+    \textbf{Yêu cầu thiết kế} & \textbf{Kết quả thực tế đạt được} & \textbf{Đánh giá} \\ \hline
+    Quét dải địa chỉ I2C 7-bit & Quét đủ 112 địa chỉ \texttt{0x08..0x77} ở chuẩn 100~kHz & Đạt \\ \hline
+    Chia sẻ lõi \texttt{i2c\_master} & Dùng chung cho quét bus (1 byte) và ghi LCD (2 byte) & Đạt \\ \hline
+    Tự nhận địa chỉ LCD1602 & \texttt{USE\_FOUND\_ADDR=1} tự dùng \texttt{found\_addr} (\texttt{0x27}) & Đạt \\ \hline
+    Kiểm chứng mô phỏng XSim & \texttt{tb\_lcd1602\_i2c}: 136/136 ghi đúng, \texttt{LCD TEST PASSED} & Đạt \\ \hline
+    Thực nghiệm trên Arty A7-35T & LCD hiện \texttt{I2C SCAN DONE / N=001 LAST=27}; Hercules \texttt{LCD OK} & Đạt \\ \hline
+    Timing ở 100~MHz & WNS = $+2,731\,\text{ns}$, WHS = $+0,060\,\text{ns}$, 0 vi phạm & Đạt \\ \hline
+    Tài nguyên và công suất & 364 LUT (1,75\%), 262 FF (0,63\%), tổng 0,065~W & Đạt \\ \hline
+    Tạo Bitstream & Hoàn thành sạch trên Vivado 2022.2 (0 lỗi) & Đạt \\ \hline
+  \end{tabular}
+\end{table}
+
+\subsection{Hạn chế của thiết kế}
+
+Một số điểm có thể tiếp tục hoàn thiện trong các phiên bản sau gồm:
+\begin{itemize}
+  \item Ngõ vào \texttt{sda\_in} chưa đi qua bộ đồng bộ 2 Flip-Flop chống siêu ổn định (\textit{metastability}).
+  \item Chưa hỗ trợ đọc ngược \texttt{i2c\_scl} cho \textit{clock stretching} và chưa hỗ trợ \textit{multi-master arbitration}.
+  \item Trên màn hình LCD1602 hiện mới hiển thị tổng số \texttt{N} và địa chỉ cuối \texttt{LAST}; danh sách nhiều thiết bị được xuất qua UART (giới hạn 16 mục trong FIFO).
+  \item Bộ đếm trễ 32-bit trong \texttt{lcd1602\_i2c} đang tạo đường truyền tới hạn (7,279~ns); có thể thu gọn còn 21--22 bit để tăng $F_{\max}$.
+\end{itemize}
+
+% ============================================================
+% KẾT LUẬN VÀ HƯỚNG PHÁT TRIỂN
+% ============================================================
+\phantomsection
+\addcontentsline{toc}{chapter}{KẾT LUẬN VÀ HƯỚNG PHÁT TRIỂN}
+\chapter*{KẾT LUẬN VÀ HƯỚNG PHÁT TRIỂN}
+
+\section*{1. Kết luận}
+Đề tài đã thiết kế, mô phỏng kiểm chứng và triển khai thành công hệ thống \textbf{I2C Master quét bus (scan địa chỉ thiết bị)} trên nền tảng FPGA \textbf{Digilent Arty A7-35T} (\texttt{xc7a35ticsg324-1L}) bằng ngôn ngữ Verilog HDL. Thiết kế hoạt động ổn định trên một miền xung nhịp đồng bộ 100~MHz, tuân thủ chuẩn I2C Standard Mode 100~kHz, dùng chung hiệu quả một lõi \texttt{i2c\_master} cho cả quá trình quét dải \texttt{0x08..0x77} lẫn giao tiếp hiển thị LCD1602 qua PCF8574, đồng thời tích hợp kênh log UART 115200~baud xuất trạng thái trực tiếp lên máy tính.
+
+\section*{2. Những kết quả chính đạt được}
+\begin{itemize}
+  \item Xây dựng hoàn chỉnh kiến trúc RTL gồm 7 module: \texttt{clock\_divider}, \texttt{i2c\_master}, \texttt{i2c\_scanner}, \texttt{lcd1602\_i2c}, \texttt{uart\_logger}, \texttt{uart\_tx} và \texttt{i2c\_master\_scanner\_top}.
+  \item Xử lý triệt để toàn bộ 6 vấn đề trong quá trình triển khai thực tế: sửa tệp ràng buộc \texttt{i2c.xdc} (bổ sung \texttt{create\_clock}, \texttt{PULLUP true}, chuẩn hóa \texttt{LD4..LD7}), bổ sung \texttt{USE\_FOUND\_ADDR=1}, thêm lặp log UART 2 giây và xác định đúng tệp bitstream nạp lên board.
+  \item Kiểm chứng mô phỏng \texttt{tb\_lcd1602\_i2c} trên Vivado XSim đạt 136/136 giao dịch ghi đúng (\texttt{LCD TEST PASSED}).
+  \item Chạy thực tế thành công trên kit Arty A7-35T: LED \texttt{LD5}, \texttt{LD6} sáng; LCD1602 hiển thị rõ nét \texttt{I2C SCAN DONE / N=001 LAST=27}; phần mềm Hercules trên cổng \texttt{COM8} (115200~8N1) nhận liên tục \texttt{DONE N=001 LAST=27} và \texttt{LCD OK}.
+  \item Đạt hiệu quả phần cứng cao: chỉ dùng 364 LUT (1,75\%), 262 FF (0,63\%), 0 BRAM, 0 DSP; timing đạt với WNS = $+2,731\,\text{ns}$, WHS = $+0,060\,\text{ns}$ ($F_{\max} \approx 137,57\,\text{MHz}$); tổng công suất ước tính 0,065~W.
+\end{itemize}
+
+\section*{3. Hướng phát triển}
+\begin{itemize}
+  \item Bổ sung bộ đồng bộ 2 Flip-Flop cho \texttt{sda\_in}, hỗ trợ \textit{clock stretching} và mở rộng tốc độ lên \textit{Fast Mode} 400~kHz.
+  \item Thu gọn bộ đếm trễ trong \texttt{lcd1602\_i2c} từ 32-bit xuống 21--22 bit nhằm giảm số tầng \texttt{CARRY4} và tăng $F_{\max}$.
+  \item Bổ sung kênh nhận lệnh \texttt{uart\_rx} (chân \texttt{A9}) để điều khiển quét bus và đọc/ghi thanh ghi Slave bất kỳ trực tiếp từ máy tính.
+  \item Mở rộng chế độ cuộn hiển thị nhiều địa chỉ thiết bị trên LCD1602 khi trên bus có từ 2 Slave trở lên.
+\end{itemize}
+
+% ============================================================
+% TÀI LIỆU THAM KHẢO
+% ============================================================
+\phantomsection
+\addcontentsline{toc}{chapter}{TÀI LIỆU THAM KHẢO}
+\chapter*{TÀI LIỆU THAM KHẢO}
+
+\begin{enumerate}[label={[\arabic*]},leftmargin=1.1cm,itemsep=6pt]
+  \item NXP Semiconductors, \textit{UM10204: I2C-bus specification and user manual}, Rev.~7.0, Oct.~2021.
+  \item Hitachi, Ltd., \textit{HD44780U (LCD-II): Dot Matrix Liquid Crystal Display Controller/Driver}, Datasheet, 1998.
+  \item NXP Semiconductors, \textit{PCF8574; PCF8574A: Remote 8-bit I/O expander for I2C-bus with interrupt}, Product Data Sheet, Rev.~5, 2013.
+  \item AMD Xilinx, \textit{Vivado Design Suite User Guide: Synthesis (UG901)}, AMD Documentation, 2022.
+  \item AMD Xilinx, \textit{Vivado Design Suite User Guide: Using Constraints (UG903)}, AMD Documentation, 2022.
+  \item AMD Xilinx, \textit{Vivado Design Suite User Guide: Power Analysis and Optimization (UG907)}, AMD Documentation, 2022.
+  \item Digilent Inc., \textit{Arty A7 Reference Manual}, Digilent Documentation.
+  \item S.~Palnitkar, \textit{Verilog HDL: A Guide to Digital Design and Synthesis}, 2nd ed., Prentice Hall, 2003.
+\end{enumerate}
+
+\end{document}
